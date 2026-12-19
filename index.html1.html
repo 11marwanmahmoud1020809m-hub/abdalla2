@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المالك — متجر عبد الله</title>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@700.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/cairo@700.css" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{
+--ink:#1c2430; --ink2:#39465a; --muted:#7b8798;
+--gold:#b8863c; --gold2:#d4a056; --gold-soft:#fdf6ea;
+--green:#0e9f6e; --green-soft:#e7f7f0;
+--red:#d64545; --red-soft:#fdeeee;
+--blue:#2563eb; --blue-soft:#eaf1fe;
+--bg:#f3f5f8; --card:#fff; --line:#e4e8ee;
+--sidebar:#141b26; --sidebar2:#1d2735;
+--radius:12px;
+--shadow:0 1px 3px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+h1,h2,h3,.brand-font{font-family:'Cairo','Tajawal',sans-serif}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c6cdd8;border-radius:8px}
+
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:
+radial-gradient(1000px 500px at 85% -10%,rgba(212,160,86,.25),transparent 60%),
+linear-gradient(160deg,#101720,#1c2430 55%,#243044);padding:16px}
+.login-card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:34px 28px;box-shadow:0 25px 60px rgba(0,0,0,.45);text-align:center;animation:rise .4s ease}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.login-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 10px 22px rgba(184,134,60,.4)}
+.login-card h1{font-size:20px;margin-bottom:3px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.pin-box{display:flex;gap:9px;justify-content:center;direction:ltr;margin-bottom:14px}
+.pin-box input{width:48px;height:54px;text-align:center;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:11px;outline:none;transition:.2s;background:#fafbfc}
+.pin-box input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(212,160,86,.15)}
+.login-err{color:var(--red);font-size:12.5px;font-weight:700;min-height:16px;margin-bottom:8px}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:linear-gradient(180deg,var(--sidebar),var(--sidebar2));color:#c8d0dc;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40}
+.side-brand{padding:16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)}
+.side-brand .lg{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.side-brand b{display:block;color:#fff;font-size:13.5px;line-height:1.3;font-family:'Cairo'}
+.side-brand small{font-size:10.5px;color:#8b96a6}
+.side-scroll{flex:1;overflow-y:auto;padding:10px 8px}
+.side-scroll::-webkit-scrollbar-thumb{background:#3a4658}
+.side-sec{font-size:10.5px;font-weight:700;color:#6d7a8d;padding:12px 10px 5px}
+.side-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;transition:.15s;margin-bottom:2px;border:1px solid transparent}
+.side-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.side-item.active{background:linear-gradient(135deg,rgba(212,160,86,.22),rgba(212,160,86,.1));color:#f3d9ae;border-color:rgba(212,160,86,.35)}
+.side-item .ic{width:20px;text-align:center;font-size:15px}
+.side-foot{padding:12px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:8px;align-items:center;justify-content:space-between}
+.side-foot span{font-size:10.5px;color:#778396}
+.logout-btn{background:rgba(214,69,69,.12);border:1px solid rgba(214,69,69,.3);color:#f0a5a5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s}
+.logout-btn:hover{background:rgba(214,69,69,.3);color:#fff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:30}
+.topbar h2{font-size:17px;flex:1}
+.topbar .date-chip{font-size:12px;color:var(--muted);background:#f5f7f9;border:1px solid var(--line);padding:5px 11px;border-radius:18px}
+.content{padding:20px;flex:1;max-width:1400px;width:100%}
+.burger{display:none;background:#fff;border:1px solid var(--line);border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;align-items:center;justify-content:center}
+
+/* UI */
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:9px;padding:8px 15px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;background:#eef1f5;color:var(--ink2)}
+.btn:hover{filter:brightness(.96)}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 4px 12px rgba(184,134,60,.3)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn-sm{padding:5px 11px;font-size:12.5px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card-h h3{font-size:14.5px;flex:1}
+.card-b{padding:16px}
+.grid{display:grid;gap:13px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:700px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.kpi{padding:15px 16px;display:flex;gap:12px;align-items:center}
+.kpi .kic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.kpi b{font-size:19px;display:block;font-family:'Cairo';line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted);font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;color:var(--muted);font-weight:700;text-align:right;padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;background:#fafbfc}
+td{padding:9px 12px;border-bottom:1px solid #f0f2f5;font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfd}
+.t-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-debit{color:var(--green);font-weight:700}
+.t-credit{color:var(--red);font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:18px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill-green{background:var(--green-soft);color:var(--green)}
+.pill-red{background:var(--red-soft);color:var(--red)}
+.pill-blue{background:var(--blue-soft);color:var(--blue)}
+.pill-gold{background:var(--gold-soft);color:var(--gold)}
+.pill-gray{background:#f0f2f5;color:var(--muted)}
+.inp{width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:13.5px;outline:none;transition:.15s;background:#fff;color:var(--ink)}
+.inp:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(212,160,86,.12)}
+select.inp{cursor:pointer}
+textarea.inp{resize:vertical;min-height:60px}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.frow{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.empty .eic{font-size:38px;margin-bottom:10px;opacity:.5}
+.empty b{display:block;font-size:14.5px;color:var(--ink2);margin-bottom:4px}
+.empty p{font-size:12.5px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .inp{width:auto;min-width:180px}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-wrap .inp{padding-right:34px;width:100%}
+.search-wrap .sic{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,34,.55);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow-y:auto;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:720px;box-shadow:0 35px 80px rgba(0,0,0,.35);animation:pop .25s ease;margin:auto}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.modal.wide{max-width:950px}
+.modal-h{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;position:sticky;top:0;background:#fff;border-radius:16px 16px 0 0;z-index:5}
+.modal-h h3{flex:1;font-size:15.5px}
+.x-btn{width:32px;height:32px;border-radius:8px;border:none;background:#f0f2f5;cursor:pointer;font-size:14px;color:var(--muted);transition:.15s}
+.x-btn:hover{background:var(--red-soft);color:var(--red)}
+.modal-b{padding:18px 20px}
+.modal-f{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fafbfc;border-radius:0 0 16px 16px;position:sticky;bottom:0;flex-wrap:wrap}
+
+/* Accounts */
+.acc-row{display:flex;align-items:center;gap:9px;padding:8px 13px;border-bottom:1px solid #f0f2f5;transition:.12s;font-size:13px}
+.acc-row:hover{background:#fafbfd}
+.acc-row .code{font-family:'Cairo';font-weight:700;color:var(--gold);min-width:52px;font-size:13px}
+.acc-row .nm{flex:1;font-weight:500}
+.acc-row.parent{background:#f8f9fb;font-weight:700}
+.acc-row.lv2{padding-right:30px}
+.acc-row.lv3{padding-right:50px}
+.acc-bal{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;min-width:105px;text-align:left}
+
+/* Journal */
+.jline{display:grid;grid-template-columns:1fr 120px 120px 34px;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:640px){.jline{grid-template-columns:1fr 1fr}.jline .jrm{grid-column:2}}
+.jtotals{display:flex;justify-content:flex-end;gap:22px;padding:11px 14px;background:#f8f9fb;border-radius:10px;font-weight:700;margin-top:6px;font-size:13.5px}
+.jbal-ok{color:var(--green)} .jbal-bad{color:var(--red)}
+.desc-td{font-size:12.5px;color:var(--muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Charts */
+.bars{display:flex;align-items:flex-end;gap:9px;height:170px;padding:8px 4px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;height:100%;justify-content:flex-end}
+.bar{width:70%;max-width:42px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--gold2),var(--gold));min-height:3px;transition:.5s}
+.bar.b2{background:linear-gradient(180deg,#60a5fa,var(--blue))}
+.bar:hover{filter:brightness(1.08)}
+.bar-val{font-size:10.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.bar-lbl{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;padding:6px}
+.dlegend{display:flex;flex-direction:column;gap:7px}
+.dlegend .it{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dlegend .dot{width:11px;height:11px;border-radius:4px;flex-shrink:0}
+.dlegend b{font-variant-numeric:tabular-nums;margin-right:auto;padding-right:12px}
+
+/* Statement */
+.stmt{max-width:780px;margin:0 auto}
+.stmt-hd{text-align:center;padding:14px;border-bottom:3px double var(--line);margin-bottom:8px}
+.stmt-hd h2{font-size:19px}
+.stmt-hd p{color:var(--muted);font-size:12.5px;margin-top:3px}
+.st-row{display:flex;justify-content:space-between;gap:10px;padding:6px 13px;font-size:13.5px}
+.st-row.sec{background:#f8f9fb;font-weight:700;border-radius:8px;margin-top:7px;font-size:14px}
+.st-row.tot{font-weight:700;border-top:1.5px solid var(--line);margin-top:5px;padding-top:9px;font-size:14px}
+.st-row.grand{font-weight:700;background:var(--gold-soft);border-radius:10px;margin-top:9px;padding:11px 15px;font-size:15.5px;border:1px solid rgba(184,134,60,.25)}
+.st-row .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-row.indent{padding-right:28px}
+
+/* Toast */
+.toast-zone{position:fixed;bottom:18px;left:18px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:500;box-shadow:0 10px 26px rgba(0,0,0,.3);display:flex;align-items:center;gap:8px;animation:tin .3s ease}
+.toast.ok{background:var(--green)} .toast.err{background:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* misc */
+.tabs-row{display:flex;gap:5px;background:#eef1f5;padding:4px;border-radius:11px;width:fit-content;flex-wrap:wrap}
+.tab-b{padding:7px 15px;border-radius:8px;border:none;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s}
+.tab-b.active{background:#fff;color:var(--ink);box-shadow:0 2px 7px rgba(16,24,40,.1)}
+.stock-low{color:var(--red);font-weight:700}
+.hr{height:1px;background:var(--line);margin:13px 0}
+.mini-act{display:flex;gap:4px}
+.iact{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.iact:hover{background:#f5f7f9}
+.iact.del:hover{background:var(--red-soft);border-color:#f3c7c7;color:var(--red)}
+.avatar-sm{width:34px;height:34px;border-radius:9px;background:var(--gold-soft);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+@media print{
+.sidebar,.topbar,.toolbar,.no-print,.modal-bg,.toast-zone,.burger{display:none !important}
+body{background:#fff}
+.content{padding:0}
+.card{box-shadow:none;border-color:#ccc}
+}
+@media(max-width:900px){
+.sidebar{position:fixed;right:0;top:0;bottom:0;transform:translateX(100%);transition:.25s;box-shadow:-10px 0 40px rgba(0,0,0,.3)}
+.sidebar.open{transform:none}
+.burger{display:flex}
+.content{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+const LS_KEY = "abdullah_owner_panel_v2";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const fmtNum = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (d) => { if (!d) return "—"; try { return new Date(d).toLocaleDateString("ar-EG", { year:"numeric", month:"short", day:"numeric" }); } catch { return d; } };
+const monthLabel = (ym) => { if (!ym) return ""; const [y, m] = ym.split("-"); const names = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]; return `${names[parseInt(m,10)-1]} ${y}`; };
+const currentMonth = () => todayISO().slice(0, 7);
+
+const ACCOUNT_TYPES = {
+  asset:     { label:"أصول",       normal:"debit",  color:"#2563eb", soft:"#eaf1fe", icon:"🏦" },
+  liability: { label:"التزامات",   normal:"credit", color:"#d64545", soft:"#fdeeee", icon:"📉" },
+  equity:    { label:"حقوق ملكية", normal:"credit", color:"#7c3aed", soft:"#f1ebfd", icon:"🏛️" },
+  revenue:   { label:"إيرادات",    normal:"credit", color:"#0e9f6e", soft:"#e7f7f0", icon:"💰" },
+  expense:   { label:"مصروفات",    normal:"debit",  color:"#ea8600", soft:"#fdf3e3", icon:"💸" },
+};
+
+const SEED_ACCOUNTS = [
+  { code:"1000", name:"الأصول", type:"asset", parent:null },
+  { code:"1100", name:"الأصول المتداولة", type:"asset", parent:"1000" },
+  { code:"1101", name:"الصندوق", type:"asset", parent:"1100" },
+  { code:"1102", name:"البنك", type:"asset", parent:"1100" },
+  { code:"1103", name:"العملاء (مدينون)", type:"asset", parent:"1100" },
+  { code:"1104", name:"المخزون", type:"asset", parent:"1100" },
+  { code:"1105", name:"أوراق قبض", type:"asset", parent:"1100" },
+  { code:"1106", name:"ضريبة مدخلات", type:"asset", parent:"1100" },
+  { code:"1107", name:"دفعات مقدمة للموردين", type:"asset", parent:"1100" },
+  { code:"1200", name:"الأصول الثابتة", type:"asset", parent:"1000" },
+  { code:"1201", name:"أثاث ومعدات", type:"asset", parent:"1200" },
+  { code:"1202", name:"أجهزة كمبيوتر", type:"asset", parent:"1200" },
+  { code:"1203", name:"سيارات", type:"asset", parent:"1200" },
+  { code:"1204", name:"آلات طباعة ونقش", type:"asset", parent:"1200" },
+  { code:"1299", name:"مجمع الإهلاك", type:"asset", parent:"1200" },
+  { code:"2000", name:"الالتزامات", type:"liability", parent:null },
+  { code:"2100", name:"التزامات متداولة", type:"liability", parent:"2000" },
+  { code:"2101", name:"الموردون (دائنون)", type:"liability", parent:"2100" },
+  { code:"2102", name:"أوراق دفع", type:"liability", parent:"2100" },
+  { code:"2103", name:"ضريبة قيمة مضافة مستحقة", type:"liability", parent:"2100" },
+  { code:"2104", name:"رواتب مستحقة", type:"liability", parent:"2100" },
+  { code:"2105", name:"تأمينات مستحقة", type:"liability", parent:"2100" },
+  { code:"2106", name:"عربون مستلم", type:"liability", parent:"2100" },
+  { code:"3000", name:"حقوق الملكية", type:"equity", parent:null },
+  { code:"3101", name:"رأس المال", type:"equity", parent:"3000" },
+  { code:"3102", name:"الأرباح المحتجزة", type:"equity", parent:"3000" },
+  { code:"3103", name:"المسحوبات الشخصية", type:"equity", parent:"3000" },
+  { code:"4000", name:"الإيرادات", type:"revenue", parent:null },
+  { code:"4101", name:"مبيعات الدروع", type:"revenue", parent:"4000" },
+  { code:"4102", name:"مبيعات الميداليات", type:"revenue", parent:"4000" },
+  { code:"4103", name:"مبيعات الأوشحة", type:"revenue", parent:"4000" },
+  { code:"4104", name:"مبيعات الهدايا", type:"revenue", parent:"4000" },
+  { code:"4105", name:"خدمات الطباعة والنقش", type:"revenue", parent:"4000" },
+  { code:"4109", name:"إيرادات أخرى", type:"revenue", parent:"4000" },
+  { code:"4901", name:"مردودات المبيعات", type:"revenue", parent:"4000" },
+  { code:"5000", name:"المصروفات", type:"expense", parent:null },
+  { code:"5101", name:"تكلفة البضاعة المباعة", type:"expense", parent:"5000" },
+  { code:"5201", name:"رواتب وأجور", type:"expense", parent:"5000" },
+  { code:"5202", name:"إيجار المحل", type:"expense", parent:"5000" },
+  { code:"5203", name:"كهرباء ومياه", type:"expense", parent:"5000" },
+  { code:"5204", name:"إنترنت واتصالات", type:"expense", parent:"5000" },
+  { code:"5205", name:"تسويق وإعلان", type:"expense", parent:"5000" },
+  { code:"5206", name:"نقل وتوصيل", type:"expense", parent:"5000" },
+  { code:"5207", name:"مستهلكات", type:"expense", parent:"5000" },
+  { code:"5208", name:"صيانة", type:"expense", parent:"5000" },
+  { code:"5209", name:"ضرائب ورسوم", type:"expense", parent:"5000" },
+  { code:"5210", name:"إهلاك أصول", type:"expense", parent:"5000" },
+  { code:"5211", name:"ضيافة", type:"expense", parent:"5000" },
+  { code:"5299", name:"مصاريف أخرى", type:"expense", parent:"5000" },
+];
+
+function buildSeedAccounts() {
+  return SEED_ACCOUNTS.map((acc) => ({ id: uid(), code: acc.code, name: acc.name, type: acc.type, parentCode: acc.parent || null, system: true, opening: 0 }));
+}
+
+function defaultDB() {
+  return {
+    meta: { businessName:"متجر عبد الله لأدوات التكريم", address:"", phone:"", taxNumber:"", currency:"ج.م", vatRate:14, pin:"1234" },
+    accounts: buildSeedAccounts(),
+    entries: [], products: [], movements: [], employees: [], payrollRuns: [],
+    customers: [], suppliers: [], invoices: [], purchases: [],
+    counters: { entry:1, invoice:1, purchase:1 },
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultDB();
+    const parsed = JSON.parse(raw);
+    const base = defaultDB();
+    return { ...base, ...parsed, meta:{...base.meta,...(parsed.meta||{})}, counters:{...base.counters,...(parsed.counters||{})} };
+  } catch { return defaultDB(); }
+}
+
+function accountByCode(db, code) { return db.accounts.find((a) => a.code === code); }
+function accountById(db, id) { return db.accounts.find((a) => a.id === id); }
+
+function leafCodesUnder(db, code) {
+  const out = [];
+  const walk = (parentCode) => {
+    db.accounts.filter((a) => a.parentCode === parentCode).forEach((child) => {
+      const hasKids = db.accounts.some((x) => x.parentCode === child.code);
+      if (hasKids) walk(child.code); else out.push(child.code);
+    });
+  };
+  const self = accountByCode(db, code);
+  if (!self) return out;
+  const hasKids = db.accounts.some((x) => x.parentCode === code);
+  if (!hasKids) return [code];
+  walk(code);
+  return out;
+}
+
+function computeBalances(db, upToDate) {
+  const balances = {};
+  db.accounts.forEach((acc) => { balances[acc.id] = { debit:0, credit:0, opening:Number(acc.opening||0) }; });
+  db.entries.forEach((entry) => {
+    if (entry.status !== "posted") return;
+    if (upToDate && entry.date > upToDate) return;
+    (entry.lines || []).forEach((line) => {
+      if (!balances[line.accountId]) return;
+      balances[line.accountId].debit += Number(line.debit || 0);
+      balances[line.accountId].credit += Number(line.credit || 0);
+    });
+  });
+  Object.values(balances).forEach((b) => { b.net = b.debit - b.credit + b.opening; });
+  return balances;
+}
+
+function sumType(db, balances, type, upToDate) {
+  const bals = upToDate ? computeBalances(db, upToDate) : balances;
+  return db.accounts
+    .filter((a) => a.type === type && !db.accounts.some((x) => x.parentCode === a.code))
+    .reduce((sum, a) => {
+      const b = bals[a.id] || { net:0 };
+      const net = b.net || 0;
+      return sum + (ACCOUNT_TYPES[type].normal === "debit" ? net : -net);
+    }, 0);
+}
+
+function useToasts() {
+  const [toasts, setToasts] = useState([]);
+  const push = useCallback((msg, kind = "ok") => {
+    const tid = uid();
+    setToasts((prev) => [...prev, { id: tid, msg, kind }]);
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== tid)), 2800);
+  }, []);
+  const zone = (
+    <div className="toast-zone">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast ${t.kind}`}>{t.kind === "ok" ? "✓" : t.kind === "err" ? "✕" : "ℹ"} {t.msg}</div>
+      ))}
+    </div>
+  );
+  return [push, zone];
+}
+
+function Modal({ title, onClose, children, footer, wide }) {
+  useEffect(() => {
+    const onKey = (ev) => { if (ev.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [onClose]);
+  return (
+    <div className="modal-bg" onMouseDown={(e) => { if (e.target.classList.contains("modal-bg")) onClose(); }}>
+      <div className={`modal ${wide ? "wide" : ""}`}>
+        <div className="modal-h">
+          <h3 className="brand-font">{title}</h3>
+          <button className="x-btn" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-b">{children}</div>
+        {footer && <div className="modal-f no-print">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({ icon, title, text }) {
+  return <div className="empty"><div className="eic">{icon}</div><b>{title}</b><p>{text}</p></div>;
+}
+
+function Kpi({ icon, color, soft, label, value, sub }) {
+  return (
+    <div className="card kpi">
+      <div className="kic" style={{ background: soft, color }}>{icon}</div>
+      <div style={{minWidth:0}}>
+        <span>{label}</span>
+        <b className="t-num">{value}</b>
+        {sub && <span style={{fontSize:"11px",display:"block",marginTop:1}}>{sub}</span>}
+      </div>
+    </div>
+  );
+}
+
+function LoginScreen({ meta, onSuccess }) {
+  const [digits, setDigits] = useState(["", "", "", ""]);
+  const [err, setErr] = useState("");
+  const refs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const setDigit = (idx, val) => {
+    const d = val.replace(/\D/g, "").slice(-1);
+    const next = [...digits]; next[idx] = d; setDigits(next); setErr("");
+    if (d && idx < 3) refs[idx + 1].current?.focus();
+    if (next.every((x) => x !== "")) {
+      setTimeout(() => {
+        if (next.join("") === meta.pin) onSuccess();
+        else { setErr("رقم دخول غير صحيح"); setDigits(["","","",""]); refs[0].current?.focus(); }
+      }, 120);
+    }
+  };
+  const onKey = (idx, ev) => { if (ev.key === "Backspace" && !digits[idx] && idx > 0) refs[idx - 1].current?.focus(); };
+  return (
+    <div className="login-wrap">
+      <div className="login-card">
+        <div className="login-logo">🧾</div>
+        <h1 className="brand-font">{meta.businessName}</h1>
+        <p>لوحة المالك</p>
+        <div className="pin-box">
+          {digits.map((dv, idx) => (
+            <input key={idx} ref={refs[idx]} type="password" inputMode="numeric" maxLength="1" value={dv}
+              onChange={(e) => setDigit(idx, e.target.value)} onKeyDown={(e) => onKey(idx, e)} />
+          ))}
+        </div>
+        <div className="login-err">{err}</div>
+        <button className="btn btn-gold" style={{width:"100%",justifyContent:"center",padding:"11px"}}
+          onClick={() => { if (digits.join("") === meta.pin) onSuccess(); else { setErr("رقم دخول غير صحيح"); setDigits(["","","",""]); } }}>
+          🔓 دخول
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ db, goto }) {
+  const balances = useMemo(() => computeBalances(db), [db]);
+  const cashBox = accountByCode(db, "1101"), bankAcc = accountByCode(db, "1102");
+  const custAcc = accountByCode(db, "1103"), supAcc = accountByCode(db, "2101");
+  const stockAcc = accountByCode(db, "1104"), vatOutAcc = accountByCode(db, "2103"), vatInAcc = accountByCode(db, "1106");
+  const cash = cashBox ? (balances[cashBox.id]?.net || 0) : 0;
+  const bank = bankAcc ? (balances[bankAcc.id]?.net || 0) : 0;
+  const receivable = custAcc ? (balances[custAcc.id]?.net || 0) : 0;
+  const payable = supAcc ? -(balances[supAcc.id]?.net || 0) : 0;
+  const stockValue = stockAcc ? (balances[stockAcc.id]?.net || 0) : 0;
+  const vatNet = (vatOutAcc ? -(balances[vatOutAcc.id]?.net || 0) : 0) - (vatInAcc ? (balances[vatInAcc.id]?.net || 0) : 0);
+  const revenue = sumType(db, balances, "revenue");
+  const expense = sumType(db, balances, "expense");
+  const netIncome = revenue - expense;
+  const monthsData = useMemo(() => {
+    const now = new Date(); const arr = [];
+    for (let i = 5; i >= 0; i--) {
+      const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      arr.push({ key: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`, label: monthLabel(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`).split(" ")[0] });
+    }
+    arr.forEach((m) => {
+      let rev = 0, exp = 0;
+      db.entries.forEach((entry) => {
+        if (entry.status !== "posted" || !entry.date || !entry.date.startsWith(m.key)) return;
+        (entry.lines || []).forEach((line) => {
+          const acc = accountById(db, line.accountId);
+          if (!acc) return;
+          const amt = Number(line.credit || 0) - Number(line.debit || 0);
+          if (acc.type === "revenue") rev += amt;
+          if (acc.type === "expense") exp += -(amt);
+        });
+      });
+      m.rev = Math.max(0, rev); m.exp = Math.max(0, exp);
+    });
+    return arr;
+  }, [db]);
+  const maxBar = Math.max(1, ...monthsData.map((m) => Math.max(m.rev, m.exp)));
+  const expenseBreak = useMemo(() => {
+    const map = {};
+    db.accounts.filter((a) => a.type === "expense" && !db.accounts.some((x) => x.parentCode === a.code)).forEach((a) => {
+      const net = balances[a.id]?.net || 0;
+      if (net > 0) map[a.name] = (map[a.name] || 0) + net;
+    });
+    const entriesArr = Object.entries(map).sort((x, y) => y[1] - x[1]).slice(0, 6);
+    const total = entriesArr.reduce((s, e2) => s + e2[1], 0) || 1;
+    const palette = ["#d4a056", "#2563eb", "#0e9f6e", "#7c3aed", "#d64545", "#0891b2"];
+    let accAngle = 0;
+    const stops = entriesArr.map((e2, i) => {
+      const start = accAngle; const sweep = (e2[1] / total) * 360; accAngle += sweep;
+      return `${palette[i % palette.length]} ${start}deg ${start + sweep}deg`;
+    });
+    return { entriesArr, total, gradient: `conic-gradient(${stops.join(",")})` };
+  }, [db, balances]);
+  const lowStock = db.products.filter((p) => Number(p.qty) <= Number(p.minQty || 0));
+  const unpaidInvoices = db.invoices.filter((inv) => Number(inv.paid || 0) < Number(inv.total || 0));
+  const recentEntries = [...db.entries].sort((a, b) => (b.date > a.date ? 1 : -1)).slice(0, 6);
+  return (
+    <div>
+      <div className="grid g4">
+        <Kpi icon="💵" color="#0e9f6e" soft="#e7f7f0" label="النقدية" value={fmtNum(cash + bank)} sub={`صندوق ${fmtNum(cash)} · بنك ${fmtNum(bank)}`} />
+        <Kpi icon="📈" color={netIncome >= 0 ? "#2563eb" : "#d64545"} soft={netIncome >= 0 ? "#eaf1fe" : "#fdeeee"} label="صافي الربح" value={fmtNum(netIncome)} sub={`إيرادات ${fmtNum(revenue)} − مصروفات ${fmtNum(expense)}`} />
+        <Kpi icon="🧍" color="#7c3aed" soft="#f1ebfd" label="مستحق على العملاء" value={fmtNum(receivable)} sub={`${unpaidInvoices.length} فاتورة غير مسددة`} />
+        <Kpi icon="🏭" color="#ea8600" soft="#fdf3e3" label="قيمة المخزون" value={fmtNum(stockValue)} sub={`${db.products.length} صنف · ${lowStock.length} تحت الحد`} />
+      </div>
+      <div className="grid g2" style={{ marginTop:13, gridTemplateColumns:"1.4fr 1fr" }}>
+        <div className="card">
+          <div className="card-h"><h3>الإيرادات مقابل المصروفات</h3><span className="pill pill-gray">آخر 6 أشهر</span></div>
+          <div className="card-b">
+            <div className="bars">
+              {monthsData.map((m) => (
+                <div className="bar-col" key={m.key}>
+                  <div className="bar-val">{m.rev >= 1000 ? (m.rev/1000).toFixed(1)+"k" : Math.round(m.rev)}</div>
+                  <div style={{display:"flex",gap:3,alignItems:"flex-end",height:"100%",width:"100%",justifyContent:"center"}}>
+                    <div className="bar" style={{ height: `${(m.rev / maxBar) * 100}%`, width: "38%" }} title={`إيرادات: ${fmtNum(m.rev)}`}></div>
+                    <div className="bar b2" style={{ height: `${(m.exp / maxBar) * 100}%`, width: "38%" }} title={`مصروفات: ${fmtNum(m.exp)}`}></div>
+                  </div>
+                  <div className="bar-lbl">{m.label}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{display:"flex",gap:16,justifyContent:"center",marginTop:8,fontSize:12,color:"var(--muted)"}}>
+              <span><span style={{display:"inline-block",width:10,height:10,borderRadius:3,background:"var(--gold2)",marginInlineEnd:5}}></span>إيرادات</span>
+              <span><span style={{display:"inline-block",width:10,height:10,borderRadius:3,background:"var(--blue)",marginInlineEnd:5}}></span>مصروفات</span>
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-h"><h3>توزيع المصروفات</h3></div>
+          <div className="card-b">
+            {expenseBreak.entriesArr.length === 0 ? (
+              <EmptyState icon="🧾" title="لا مصروفات" text="سجّل قيود المصروفات" />
+            ) : (
+              <div className="donut-wrap">
+                <div style={{width:130,height:130,borderRadius:"50%",background:expenseBreak.gradient,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                  <div style={{width:80,height:80,borderRadius:"50%",background:"#fff",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+                    <b className="brand-font" style={{fontSize:13}}>{fmtNum(expense)}</b>
+                    <span style={{fontSize:10,color:"var(--muted)"}}>{db.meta.currency}</span>
+                  </div>
+                </div>
+                <div className="dlegend">
+                  {expenseBreak.entriesArr.map((e2, i) => (
+                    <div className="it" key={e2[0]}>
+                      <span className="dot" style={{background:["#d4a056","#2563eb","#0e9f6e","#7c3aed","#d64545","#0891b2"][i%6]}}></span>
+                      {e2[0]} <b>{fmtNum(e2[1])}</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="grid g2" style={{marginTop:13,gridTemplateColumns:"1.4fr 1fr"}}>
+        <div className="card">
+          <div className="card-h"><h3>أحدث القيود</h3><button className="btn btn-sm btn-ghost" onClick={() => goto("journal")}>الكل ←</button></div>
+          {recentEntries.length === 0 ? <EmptyState icon="📓" title="لا قيود" text="ابدأ بتسجيل القيد الافتتاحي" /> : (
+            <table><thead><tr><th>رقم</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+            <tbody>{recentEntries.map((entry) => {
+              const total = (entry.lines || []).reduce((s, l) => s + Number(l.debit || 0), 0);
+              return (<tr key={entry.id}>
+                <td className="t-num">{entry.number}</td><td>{fmtDate(entry.date)}</td>
+                <td className="desc-td">{entry.description}</td>
+                <td className="t-num">{fmtNum(total)}</td>
+                <td>{entry.status === "posted" ? <span className="pill pill-green">مرحّل</span> : <span className="pill pill-gray">مسودة</span>}</td>
+              </tr>);
+            })}</tbody></table>
+          )}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:13}}>
+          <div className="card">
+            <div className="card-h"><h3>تنبيهات المخزون</h3><button className="btn btn-sm btn-ghost" onClick={() => goto("inventory")}>الكل ←</button></div>
+            <div className="card-b" style={{paddingTop:6}}>
+              {lowStock.length === 0 ? <p style={{color:"var(--muted)",fontSize:13,padding:"8px 0"}}>✅ كل الأصناف فوق الحد الأدنى</p> :
+                lowStock.slice(0,5).map((p) => (
+                  <div key={p.id} style={{display:"flex",alignItems:"center",gap:9,padding:"7px 0",borderBottom:"1px solid #f0f2f5"}}>
+                    <div className="avatar-sm">📦</div>
+                    <div style={{flex:1,minWidth:0}}><b style={{fontSize:13,display:"block"}}>{p.name}</b><span style={{fontSize:11.5,color:"var(--muted)"}}>المتاح: {p.qty} · الحد: {p.minQty}</span></div>
+                    <span className="pill pill-red">نفاد</span>
+                  </div>
+                ))}
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-h"><h3>الضريبة المستحقة</h3><button className="btn btn-sm btn-ghost" onClick={() => goto("taxes")}>التقرير ←</button></div>
+            <div className="card-b">
+              <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0",fontSize:13.5}}>
+                <span style={{color:"var(--muted)"}}>صافي ضريبة القيمة المضافة</span>
+                <b className={`t-num ${vatNet>=0?"t-credit":"t-debit"}`}>{fmtNum(Math.max(0,vatNet))} {db.meta.currency}</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChartOfAccounts({ db, setDB, toast }) {
+  const [editing, setEditing] = useState(null);
+  const [query, setQuery] = useState("");
+  const balances = useMemo(() => computeBalances(db), [db]);
+  const parents = db.accounts.filter((a) => !a.parentCode).sort((a, b) => a.code.localeCompare(b.code));
+  const childrenOf = (code) => db.accounts.filter((a) => a.parentCode === code).sort((a, b) => a.code.localeCompare(b.code));
+  const filtered = query ? db.accounts.filter((a) => a.name.includes(query) || a.code.includes(query)) : null;
+  const openEdit = (acc) => setEditing({ ...acc });
+  const openAdd = () => setEditing({ id:null, code:"", name:"", type:"asset", parentCode:null, system:false, opening:0 });
+  const saveAcc = () => {
+    if (!editing.code.trim() || !editing.name.trim()) return toast("الكود والاسم مطلوبان", "err");
+    if (!/^\d{3,6}$/.test(editing.code.trim())) return toast("الكود أرقام فقط", "err");
+    const dup = db.accounts.some((a) => a.code === editing.code.trim() && a.id !== editing.id);
+    if (dup) return toast("الكود مستخدم", "err");
+    if (editing.id) {
+      setDB((prev) => ({ ...prev, accounts: prev.accounts.map((a) => (a.id === editing.id ? { ...editing, code: editing.code.trim(), name: editing.name.trim(), opening: Number(editing.opening || 0) } : a)) }));
+      toast("تم التحديث ✓");
+    } else {
+      setDB((prev) => ({ ...prev, accounts: [...prev.accounts, { ...editing, id: uid(), code: editing.code.trim(), name: editing.name.trim(), opening: Number(editing.opening || 0) }] }));
+      toast("تمت الإضافة ✓");
+    }
+    setEditing(null);
+  };
+  const delAcc = (acc) => {
+    if (acc.system) return toast("حسابات النظام لا تُحذف", "err");
+    const used = db.entries.some((entry) => (entry.lines || []).some((l) => l.accountId === acc.id));
+    if (used) return toast("الحساب مستخدم في قيود", "err");
+    const hasKids = db.accounts.some((a) => a.parentCode === acc.code);
+    if (hasKids) return toast("احذف الحسابات الفرعية أولاً", "err");
+    if (!confirm(`حذف «${acc.name}»؟`)) return;
+    setDB((prev) => ({ ...prev, accounts: prev.accounts.filter((a) => a.id !== acc.id) }));
+    toast("تم الحذف ✓");
+  };
+  const renderBalCell = (acc) => {
+    const b = balances[acc.id] || { net:0 };
+    const net = Number((b.net || 0).toFixed(2));
+    if (net === 0) return <span style={{color:"var(--muted)",fontSize:12}}>—</span>;
+    const isDebitNormal = ACCOUNT_TYPES[acc.type].normal === "debit";
+    const side = isDebitNormal ? (net >= 0 ? "مدين" : "دائن") : (net <= 0 ? "دائن" : "مدين");
+    return <span className={`acc-bal ${net >= 0 === isDebitNormal ? "t-debit" : "t-credit"}`}>{fmtNum(Math.abs(net))} <small style={{fontWeight:500}}>{side}</small></span>;
+  };
+  const AccRow = ({ acc, level }) => {
+    const kids = childrenOf(acc.code);
+    return (
+      <React.Fragment key={acc.id}>
+        <div className={`acc-row ${level === 1 ? "parent" : level === 2 ? "lv2" : "lv3"}`}>
+          <span className="code">{acc.code}</span>
+          <span className="nm">{acc.name} {!acc.system && <span className="pill pill-gray" style={{fontSize:9.5,padding:"1px 7px"}}>مخصص</span>}</span>
+          <span className="pill" style={{background:ACCOUNT_TYPES[acc.type].soft,color:ACCOUNT_TYPES[acc.type].color}}>{ACCOUNT_TYPES[acc.type].label}</span>
+          {renderBalCell(acc)}
+          <span className="mini-act">
+            <button className="iact" title="تعديل" onClick={() => openEdit(acc)}>✏️</button>
+            <button className="iact del" title="حذف" onClick={() => delAcc(acc)}>🗑</button>
+          </span>
+        </div>
+        {kids.map((k) => <AccRow key={k.id} acc={k} level={level + 1} />)}
+      </React.Fragment>
+    );
+  };
+  const parentCodes = db.accounts.filter((a) => db.accounts.some((x) => x.parentCode === a.code)).map((a) => a.code);
+  return (
+    <div>
+      <div className="toolbar">
+        <div className="search-wrap"><span className="sic">🔍</span><input className="inp" placeholder="بحث..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <button className="btn btn-gold" onClick={openAdd}>➕ حساب</button>
+      </div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        {["asset","liability","equity","revenue","expense"].slice(0,4).map((tp) => {
+          const total = { net: 0 };
+          let net = 0;
+          db.accounts.filter((a) => a.type === tp && !db.accounts.some((x) => x.parentCode === a.code)).forEach((a) => { net += balances[a.id]?.net || 0; });
+          return <Kpi key={tp} icon={ACCOUNT_TYPES[tp].icon} color={ACCOUNT_TYPES[tp].color} soft={ACCOUNT_TYPES[tp].soft} label={`إجمالي ${ACCOUNT_TYPES[tp].label}`} value={fmtNum(Math.abs(net))} />;
+        })}
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>🌳 شجرة الحسابات</h3><span className="pill pill-gold">{db.accounts.length} حساب</span></div>
+        <div className="acc-row" style={{background:"#f8f9fb",fontWeight:700,fontSize:12,color:"var(--muted)"}}>
+          <span className="code">الكود</span><span className="nm">الحساب</span><span className="pill pill-gray" style={{visibility:"hidden"}}>النوع</span><span className="acc-bal">الرصيد</span><span style={{width:64}}></span>
+        </div>
+        {filtered ? (
+          filtered.length === 0 ? <EmptyState icon="🔍" title="لا نتائج" text="جرّب كلمة أخرى" /> :
+          filtered.sort((a,b)=>a.code.localeCompare(b.code)).map((acc) => (
+            <div className="acc-row" key={acc.id}>
+              <span className="code">{acc.code}</span><span className="nm">{acc.name}</span>
+              <span className="pill" style={{background:ACCOUNT_TYPES[acc.type].soft,color:ACCOUNT_TYPES[acc.type].color}}>{ACCOUNT_TYPES[acc.type].label}</span>
+              {renderBalCell(acc)}
+              <span className="mini-act"><button className="iact" onClick={() => openEdit(acc)}>✏️</button><button className="iact del" onClick={() => delAcc(acc)}>🗑</button></span>
+            </div>
+          ))
+        ) : (
+          parents.map((p) => <AccRow key={p.id} acc={p} level={1} />)
+        )}
+      </div>
+      {editing && (
+        <Modal title={editing.id ? "تعديل حساب" : "حساب جديد"} onClose={() => setEditing(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setEditing(null)}>إلغاء</button><button className="btn btn-gold" onClick={saveAcc}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div><label className="fl">الكود *</label><input className="inp" value={editing.code} onChange={(e) => setEditing({ ...editing, code: e.target.value })} placeholder="1108" disabled={editing.system} /></div>
+            <div><label className="fl">النوع *</label>
+              <select className="inp" value={editing.type} onChange={(e) => setEditing({ ...editing, type: e.target.value })} disabled={editing.system}>
+                {Object.entries(ACCOUNT_TYPES).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}
+              </select>
+            </div>
+          </div>
+          <div style={{marginTop:12}}><label className="fl">الاسم *</label><input className="inp" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="مصاريف تأمين" /></div>
+          <div className="frow" style={{marginTop:12}}>
+            <div><label className="fl">الحساب الأب</label>
+              <select className="inp" value={editing.parentCode || ""} onChange={(e) => setEditing({ ...editing, parentCode: e.target.value || null })}>
+                <option value="">— بدون —</option>
+                {db.accounts.filter((a) => a.code !== editing.code && (parentCodes.includes(a.code) || !db.accounts.some((x) => x.parentCode === a.code))).map((a) => <option key={a.id} value={a.code}>{a.code} — {a.name}</option>)}
+              </select>
+            </div>
+            <div><label className="fl">رصيد افتتاحي</label><input className="inp" type="number" step="0.01" value={editing.opening || ""} onChange={(e) => setEditing({ ...editing, opening: e.target.value })} placeholder="0.00" /></div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function JournalEntries({ db, setDB, toast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [viewEntry, setViewEntry] = useState(null);
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [query, setQuery] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const blankForm = () => ({
+    number: `JE-${String(db.counters.entry).padStart(4, "0")}`,
+    date: todayISO(), description: "", status: "posted", ref: "",
+    lines: [{ accountId:"", debit:"", credit:"" }, { accountId:"", debit:"", credit:"" }],
+  });
+  const [form, setForm] = useState(blankForm);
+  const leafAccounts = db.accounts.filter((a) => !db.accounts.some((x) => x.parentCode === a.code));
+  const openNew = () => { setForm(blankForm()); setShowForm(true); };
+  const openEditEntry = (entry) => { setForm({ ...entry, lines: entry.lines.map((l) => ({ ...l })) }); setShowForm(true); };
+  const updateLine = (idx, patch) => setForm((prev) => ({ ...prev, lines: prev.lines.map((l, i) => (i === idx ? { ...l, ...patch } : l)) }));
+  const addLine = () => setForm((prev) => ({ ...prev, lines: [...prev.lines, { accountId:"", debit:"", credit:"" }] }));
+  const rmLine = (idx) => setForm((prev) => ({ ...prev, lines: prev.lines.length <= 2 ? prev.lines : prev.lines.filter((_, i) => i !== idx) }));
+  const totDebit = form.lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+  const totCredit = form.lines.reduce((s, l) => s + Number(l.credit || 0), 0);
+  const isBalanced = Math.abs(totDebit - totCredit) < 0.005 && totDebit > 0;
+  const saveEntry = () => {
+    if (!form.date) return toast("التاريخ مطلوب", "err");
+    if (!form.description.trim()) return toast("البيان مطلوب", "err");
+    if (form.lines.some((l) => !l.accountId)) return toast("كل السطور تحتاج حساباً", "err");
+    if (form.lines.some((l) => (Number(l.debit || 0) > 0 && Number(l.credit || 0) > 0))) return toast("لا يمكن أن يكون السطر مديناً ودائناً معاً", "err");
+    if (!isBalanced) return toast("القيد غير متوازن", "err");
+    const clean = { ...form, description: form.description.trim(), lines: form.lines.map((l) => ({ accountId: l.accountId, debit: Number(l.debit || 0), credit: Number(l.credit || 0) })) };
+    if (clean.id) {
+      setDB((prev) => ({ ...prev, entries: prev.entries.map((e2) => (e2.id === clean.id ? clean : e2)) }));
+      toast("تم التحديث ✓");
+    } else {
+      clean.id = uid();
+      setDB((prev) => ({ ...prev, entries: [...prev.entries, clean], counters: { ...prev.counters, entry: prev.counters.entry + 1 } }));
+      toast("تم الحفظ ✓");
+    }
+    setShowForm(false);
+  };
+  const toggleStatus = (entry) => {
+    setDB((prev) => ({ ...prev, entries: prev.entries.map((e2) => (e2.id === entry.id ? { ...e2, status: e2.status === "posted" ? "draft" : "posted" } : e2)) }));
+    toast(entry.status === "posted" ? "تم التحويل لمسودة" : "تم الترحيل ✓");
+  };
+  const delEntry = (entry) => {
+    if (!confirm(`حذف القيد ${entry.number}؟`)) return;
+    setDB((prev) => ({ ...prev, entries: prev.entries.filter((e2) => e2.id !== entry.id) }));
+    toast("تم الحذف ✓");
+  };
+  const list = useMemo(() => {
+    return [...db.entries]
+      .filter((e2) => filterStatus === "all" || e2.status === filterStatus)
+      .filter((e2) => !dateFrom || e2.date >= dateFrom)
+      .filter((e2) => !dateTo || e2.date <= dateTo)
+      .filter((e2) => !query || e2.description.includes(query) || String(e2.number).includes(query))
+      .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+  }, [db.entries, filterStatus, query, dateFrom, dateTo]);
+  return (
+    <div>
+      <div className="toolbar">
+        <div className="search-wrap"><span className="sic">🔍</span><input className="inp" placeholder="بحث..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <input className="inp" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{width:"auto"}} />
+        <input className="inp" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{width:"auto"}} />
+        <select className="inp" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={{width:"auto"}}>
+          <option value="all">الكل</option><option value="posted">مرحّل</option><option value="draft">مسودة</option>
+        </select>
+        <button className="btn btn-gold" onClick={openNew}>➕ قيد جديد</button>
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>📓 القيود</h3><span className="pill pill-gold">{list.length}</span></div>
+        {list.length === 0 ? <EmptyState icon="📓" title="لا قيود" text="ابدأ بتسجيل القيد الافتتاحي" /> : (
+          <div style={{overflowX:"auto"}}>
+          <table>
+            <thead><tr><th>رقم</th><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>
+              {list.map((entry) => {
+                const td = (entry.lines || []).reduce((s, l) => s + Number(l.debit || 0), 0);
+                const tc = (entry.lines || []).reduce((s, l) => s + Number(l.credit || 0), 0);
+                return (
+                  <tr key={entry.id}>
+                    <td className="t-num"><b>{entry.number}</b></td>
+                    <td style={{whiteSpace:"nowrap"}}>{fmtDate(entry.date)}</td>
+                    <td className="desc-td" title={entry.description}>{entry.description}</td>
+                    <td className="t-num t-debit">{fmtNum(td)}</td>
+                    <td className="t-num t-credit">{fmtNum(tc)}</td>
+                    <td><span className={`pill ${entry.status === "posted" ? "pill-green" : "pill-gray"}`}>{entry.status === "posted" ? "✓ مرحّل" : "مسودة"}</span></td>
+                    <td><span className="mini-act">
+                      <button className="iact" title="عرض" onClick={() => setViewEntry(entry)}>👁</button>
+                      <button className="iact" title="تعديل" onClick={() => openEditEntry(entry)}>✏️</button>
+                      <button className="iact" title={entry.status === "posted" ? "تحويل لمسودة" : "ترحيل"} onClick={() => toggleStatus(entry)}>🔄</button>
+                      <button className="iact del" title="حذف" onClick={() => delEntry(entry)}>🗑</button>
+                    </span></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          </div>
+        )}
+      </div>
+      {showForm && (
+        <Modal wide title={form.id ? `تعديل قيد ${form.number}` : "قيد جديد"} onClose={() => setShowForm(false)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setShowForm(false)}>إلغاء</button><button className="btn btn-gold" disabled={!isBalanced} onClick={saveEntry}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div><label className="fl">رقم القيد</label><input className="inp" value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} /></div>
+            <div><label className="fl">التاريخ *</label><input className="inp" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div><label className="fl">الحالة</label><select className="inp" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="posted">مرحّل</option><option value="draft">مسودة</option></select></div>
+          </div>
+          <div style={{marginTop:12}}><label className="fl">البيان *</label><input className="inp" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="بيان القيد..." /></div>
+          <div className="hr"></div>
+          <div className="jline" style={{fontWeight:700,fontSize:12,color:"var(--muted)",marginBottom:3}}>
+            <span>الحساب</span><span>مدين</span><span>دائن</span><span></span>
+          </div>
+          {form.lines.map((line, idx) => (
+            <div className="jline" key={idx}>
+              <select className="inp" value={line.accountId} onChange={(e) => updateLine(idx, { accountId: e.target.value })}>
+                <option value="">— اختر —</option>
+                {leafAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
+              </select>
+              <input className="inp t-num" type="number" step="0.01" min="0" placeholder="0.00" value={line.debit}
+                onChange={(e) => updateLine(idx, { debit: e.target.value, credit: e.target.value ? "" : line.credit })} />
+              <input className="inp t-num" type="number" step="0.01" min="0" placeholder="0.00" value={line.credit}
+                onChange={(e) => updateLine(idx, { credit: e.target.value, debit: e.target.value ? "" : line.debit })} />
+              <button className="iact del jrm" onClick={() => rmLine(idx)} title="حذف">✕</button>
+            </div>
+          ))}
+          <button className="btn btn-sm btn-ghost" onClick={addLine} style={{marginTop:3}}>➕ سطر</button>
+          <div className={`jtotals ${isBalanced ? "jbal-ok" : "jbal-bad"}`}>
+            <span>مدين: {fmtNum(totDebit)}</span>
+            <span>دائن: {fmtNum(totCredit)}</span>
+            <span>{isBalanced ? "✓ متوازن" : `الفرق: ${fmtNum(Math.abs(totDebit - totCredit))}`}</span>
+          </div>
+        </Modal>
+      )}
+      {viewEntry && (
+        <Modal title={`قيد ${viewEntry.number}`} onClose={() => setViewEntry(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setViewEntry(null)}>إغلاق</button><button className="btn btn-dark" onClick={() => window.print()}>🖨 طباعة</button></React.Fragment>}>
+          <div style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:13.5,marginBottom:12}}>
+            <span>📅 <b>{fmtDate(viewEntry.date)}</b></span>
+            <span>📝 {viewEntry.description}</span>
+            <span className={`pill ${viewEntry.status === "posted" ? "pill-green" : "pill-gray"}`}>{viewEntry.status === "posted" ? "مرحّل" : "مسودة"}</span>
+          </div>
+          <table>
+            <thead><tr><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead>
+            <tbody>
+              {viewEntry.lines.map((l, i) => {
+                const acc = accountById(db, l.accountId);
+                return (<tr key={i}>
+                  <td><b>{acc ? `${acc.code} — ${acc.name}` : "؟"}</b></td>
+                  <td className="t-num t-debit">{l.debit ? fmtNum(l.debit) : "—"}</td>
+                  <td className="t-num t-credit">{l.credit ? fmtNum(l.credit) : "—"}</td>
+                </tr>);
+              })}
+            </tbody>
+          </table>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function GeneralLedger({ db }) {
+  const balances = useMemo(() => computeBalances(db), [db]);
+  const [selId, setSelId] = useState(db.accounts.find((a) => a.code === "1101")?.id || "");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const acc = accountById(db, selId);
+  const isDebitNormal = acc ? ACCOUNT_TYPES[acc.type].normal === "debit" : true;
+  const rows = useMemo(() => {
+    if (!acc) return [];
+    const out = [];
+    let running = Number(acc.opening || 0);
+    if (running !== 0) out.push({ kind:"opening", date:"", desc:"رصيد افتتاحي", debit: running > 0 ? running : 0, credit: running < 0 ? -running : 0, running });
+    const posted = db.entries.filter((e2) => e2.status === "posted" && (e2.lines || []).some((l) => l.accountId === acc.id))
+      .filter((e2) => !dateFrom || e2.date >= dateFrom).filter((e2) => !dateTo || e2.date <= dateTo)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    posted.forEach((entry) => {
+      (entry.lines || []).filter((l) => l.accountId === acc.id).forEach((l) => {
+        running += Number(l.debit || 0) - Number(l.credit || 0);
+        out.push({ kind:"entry", id: entry.id, date: entry.date, number: entry.number, desc: entry.description, debit: Number(l.debit || 0), credit: Number(l.credit || 0), running });
+      });
+    });
+    return out;
+  }, [acc, db, dateFrom, dateTo]);
+  const totD = rows.reduce((s, r) => s + (r.kind === "entry" ? r.debit : 0), 0);
+  const totC = rows.reduce((s, r) => s + (r.kind === "entry" ? r.credit : 0), 0);
+  return (
+    <div>
+      <div className="toolbar">
+        <select className="inp" value={selId} onChange={(e) => setSelId(e.target.value)} style={{minWidth:280}}>
+          <option value="">— اختر الحساب —</option>
+          {db.accounts.filter((a) => !db.accounts.some((x) => x.parentCode === a.code)).sort((a,b)=>a.code.localeCompare(b.code)).map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
+        </select>
+        <input className="inp" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{width:"auto"}} />
+        <input className="inp" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{width:"auto"}} />
+        <button className="btn btn-dark" onClick={() => window.print()}>🖨</button>
+      </div>
+      {!acc ? <div className="card"><EmptyState icon="📚" title="اختر حساباً" text="اختر حساباً لعرض دفتر الأستاذ" /></div> : (
+        <div className="card">
+          <div className="card-h">
+            <h3>📚 دفتر الأستاذ — {acc.code} {acc.name}</h3>
+            <span className="pill" style={{background:ACCOUNT_TYPES[acc.type].soft,color:ACCOUNT_TYPES[acc.type].color}}>{ACCOUNT_TYPES[acc.type].label}</span>
+            <span className="pill pill-gold">الرصيد: {fmtNum(Math.abs(balances[acc.id]?.net || 0))} {(balances[acc.id]?.net||0) >= 0 === isDebitNormal ? "مدين" : "دائن"}</span>
+          </div>
+          {rows.length === 0 ? <EmptyState icon="📚" title="لا حركات" text="لا يوجد نشاط على هذا الحساب" /> : (
+            <div style={{overflowX:"auto"}}>
+            <table>
+              <thead><tr><th>التاريخ</th><th>قيد</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={i} style={r.kind === "opening" ? { background:"#fafbfc", fontStyle:"italic" } : {}}>
+                    <td style={{whiteSpace:"nowrap"}}>{r.kind === "opening" ? "—" : fmtDate(r.date)}</td>
+                    <td className="t-num">{r.number || "—"}</td>
+                    <td className="desc-td">{r.desc}</td>
+                    <td className="t-num t-debit">{r.debit ? fmtNum(r.debit) : "—"}</td>
+                    <td className="t-num t-credit">{r.credit ? fmtNum(r.credit) : "—"}</td>
+                    <td className="t-num"><b>{fmtNum(Math.abs(r.running))}</b> <small style={{color:"var(--muted)"}}>{r.running >= 0 === isDebitNormal ? "مدين" : "دائن"}</small></td>
+                  </tr>
+                ))}
+                <tr style={{background:"#f8f9fb",fontWeight:700}}>
+                  <td colSpan="3">الإجمالي</td>
+                  <td className="t-num t-debit">{fmtNum(totD)}</td>
+                  <td className="t-num t-credit">{fmtNum(totC)}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TrialBalance({ db }) {
+  const [asOf, setAsOf] = useState("");
+  const balances = useMemo(() => computeBalances(db, asOf || undefined), [db, asOf]);
+  const rows = db.accounts
+    .filter((a) => !db.accounts.some((x) => x.parentCode === a.code))
+    .map((a) => {
+      const b = balances[a.id] || { debit:0, credit:0, net:0 };
+      const net = Number((b.net || 0).toFixed(2));
+      return { acc:a, debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0, net };
+    })
+    .filter((r) => r.net !== 0)
+    .sort((a, b) => a.acc.code.localeCompare(b.acc.code));
+  const totD = rows.reduce((s, r) => s + r.debit, 0);
+  const totC = rows.reduce((s, r) => s + r.credit, 0);
+  const balanced = Math.abs(totD - totC) < 0.01;
+  return (
+    <div>
+      <div className="toolbar">
+        <label style={{fontSize:13,fontWeight:700,color:"var(--ink2)"}}>حتى:</label>
+        <input className="inp" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={{width:"auto"}} />
+        {asOf && <button className="btn btn-ghost btn-sm" onClick={() => setAsOf("")}>مسح</button>}
+        <button className="btn btn-dark" onClick={() => window.print()}>🖨</button>
+      </div>
+      <div className="card">
+        <div className="card-h">
+          <h3>⚖️ ميزان المراجعة</h3>
+          <span className="pill pill-gray">{asOf ? `حتى ${fmtDate(asOf)}` : "كل الفترات"}</span>
+          <span className={`pill ${balanced ? "pill-green" : "pill-red"}`}>{balanced ? "✓ متوازن" : "✕ غير متوازن"}</span>
+        </div>
+        {rows.length === 0 ? <EmptyState icon="⚖️" title="لا أرصدة" text="بعد ترحيل القيود سيظهر الميزان" /> : (
+          <div style={{overflowX:"auto"}}>
+          <table>
+            <thead><tr><th>الكود</th><th>الحساب</th><th>النوع</th><th>مدين</th><th>دائن</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.acc.id}>
+                  <td className="t-num">{r.acc.code}</td>
+                  <td><b>{r.acc.name}</b></td>
+                  <td><span className="pill" style={{background:ACCOUNT_TYPES[r.acc.type].soft,color:ACCOUNT_TYPES[r.acc.type].color}}>{ACCOUNT_TYPES[r.acc.type].label}</span></td>
+                  <td className="t-num t-debit">{r.debit ? fmtNum(r.debit) : "—"}</td>
+                  <td className="t-num t-credit">{r.credit ? fmtNum(r.credit) : "—"}</td>
+                </tr>
+              ))}
+              <tr style={{background:"#f8f9fb",fontWeight:700,fontSize:14}}>
+                <td colSpan="3">الإجمالي</td>
+                <td className="t-num t-debit">{fmtNum(totD)}</td>
+                <td className="t-num t-credit">{fmtNum(totC)}</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FinancialStatements({ db }) {
+  const [tab, setTab] = useState("income");
+  const [asOf, setAsOf] = useState(todayISO());
+  const balances = useMemo(() => computeBalances(db, asOf), [db, asOf]);
+  const leaves = (type) => db.accounts.filter((a) => a.type === type && !db.accounts.some((x) => x.parentCode === a.code));
+  const netOf = (acc) => {
+    const b = balances[acc.id] || { net:0 };
+    const isDebitNormal = ACCOUNT_TYPES[acc.type].normal === "debit";
+    return isDebitNormal ? (b.net || 0) : -(b.net || 0);
+  };
+  const revenueRows = leaves("revenue").map((a) => ({ name:`${a.code} — ${a.name}`, v: netOf(a) })).filter((r) => Math.abs(r.v) > 0.004);
+  const expenseRows = leaves("expense").map((a) => ({ name:`${a.code} — ${a.name}`, v: netOf(a) })).filter((r) => Math.abs(r.v) > 0.004);
+  const totalRev = revenueRows.reduce((s, r) => s + r.v, 0);
+  const totalExp = expenseRows.reduce((s, r) => s + r.v, 0);
+  const netIncome = totalRev - totalExp;
+  const assetRows = leaves("asset").map((a) => ({ name:`${a.code} — ${a.name}`, v: netOf(a) })).filter((r) => Math.abs(r.v) > 0.004);
+  const liabRows = leaves("liability").map((a) => ({ name:`${a.code} — ${a.name}`, v: netOf(a) })).filter((r) => Math.abs(r.v) > 0.004);
+  const equityRows = leaves("equity").map((a) => ({ name:`${a.code} — ${a.name}`, v: netOf(a) })).filter((r) => Math.abs(r.v) > 0.004);
+  const totalAssets = assetRows.reduce((s, r) => s + r.v, 0);
+  const totalLiab = liabRows.reduce((s, r) => s + r.v, 0);
+  const totalEquity = equityRows.reduce((s, r) => s + r.v, 0) + netIncome;
+  const balanced = Math.abs(totalAssets - (totalLiab + totalEquity)) < 0.05;
+  const cashIds = ["1101","1102"].map((c) => accountByCode(db, c)?.id).filter(Boolean);
+  const cashFlows = useMemo(() => {
+    const buckets = { operating:0, investing:0, financing:0 };
+    db.entries.forEach((entry) => {
+      if (entry.status !== "posted" || entry.date > asOf) return;
+      (entry.lines || []).forEach((line) => {
+        if (!cashIds.includes(line.accountId)) return;
+        const cashDelta = Number(line.debit || 0) - Number(line.credit || 0);
+        const other = (entry.lines || []).find((l) => l.accountId !== line.accountId);
+        const otherAcc = other ? accountById(db, other.accountId) : null;
+        let bucket = "operating";
+        if (otherAcc) {
+          if (otherAcc.type === "asset" && otherAcc.parentCode === "1200") bucket = "investing";
+          else if (["3101","3103"].includes(otherAcc.code)) bucket = "financing";
+          else if (otherAcc.type === "liability" && ["2102"].includes(otherAcc.code)) bucket = "financing";
+        }
+        buckets[bucket] += cashDelta;
+      });
+    });
+    return buckets;
+  }, [db, asOf]);
+  const openCash = ["1101","1102"].reduce((s,c)=>{const a=accountByCode(db,c);return s+(a?Number(a.opening||0):0);},0);
+  const netCashChange = cashFlows.operating + cashFlows.investing + cashFlows.financing;
+  const cur = db.meta.currency;
+  return (
+    <div>
+      <div className="toolbar">
+        <div className="tabs-row">
+          <button className={`tab-b ${tab === "income" ? "active" : ""}`} onClick={() => setTab("income")}>📈 الدخل</button>
+          <button className={`tab-b ${tab === "balance" ? "active" : ""}`} onClick={() => setTab("balance")}>🏦 الميزانية</button>
+          <button className={`tab-b ${tab === "cash" ? "active" : ""}`} onClick={() => setTab("cash")}>💵 التدفقات</button>
+        </div>
+        <label style={{fontSize:13,fontWeight:700}}>حتى:</label>
+        <input className="inp" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={{width:"auto"}} />
+        <button className="btn btn-dark" onClick={() => window.print()}>🖨</button>
+      </div>
+      <div className="card"><div className="card-b">
+        <div className="stmt">
+          <div className="stmt-hd">
+            <h2 className="brand-font">{db.meta.businessName}</h2>
+            {tab === "income" && <p>قائمة الدخل — {fmtDate(asOf)}</p>}
+            {tab === "balance" && <p>الميزانية العمومية — {fmtDate(asOf)}</p>}
+            {tab === "cash" && <p>التدفقات النقدية — {fmtDate(asOf)}</p>}
+          </div>
+          {tab === "income" && (<div>
+            <div className="st-row sec"><span>الإيرادات</span></div>
+            {revenueRows.length === 0 && <div className="st-row indent"><span style={{color:"var(--muted)"}}>لا إيرادات</span><span className="v">—</span></div>}
+            {revenueRows.map((r, i) => <div className="st-row indent" key={i}><span>{r.name}</span><span className="v">{fmtNum(r.v)}</span></div>)}
+            <div className="st-row tot"><span>إجمالي الإيرادات</span><span className="v">{fmtNum(totalRev)} {cur}</span></div>
+            <div className="st-row sec"><span>المصروفات</span></div>
+            {expenseRows.length === 0 && <div className="st-row indent"><span style={{color:"var(--muted)"}}>لا مصروفات</span><span className="v">—</span></div>}
+            {expenseRows.map((r, i) => <div className="st-row indent" key={i}><span>{r.name}</span><span className="v">({fmtNum(r.v)})</span></div>)}
+            <div className="st-row tot"><span>إجمالي المصروفات</span><span className="v">({fmtNum(totalExp)}) {cur}</span></div>
+            <div className="st-row grand"><span>{netIncome >= 0 ? "صافي الربح 🎉" : "صافي الخسارة"}</span><span className="v" style={{color: netIncome >= 0 ? "var(--green)" : "var(--red)"}}>{fmtNum(netIncome)} {cur}</span></div>
+          </div>)}
+          {tab === "balance" && (<div>
+            <div className="st-row sec"><span>الأصول</span></div>
+            {assetRows.length === 0 && <div className="st-row indent"><span style={{color:"var(--muted)"}}>لا أصول</span><span className="v">—</span></div>}
+            {assetRows.map((r, i) => <div className="st-row indent" key={i}><span>{r.name}</span><span className="v">{fmtNum(r.v)}</span></div>)}
+            <div className="st-row tot"><span>إجمالي الأصول</span><span className="v">{fmtNum(totalAssets)} {cur}</span></div>
+            <div className="st-row sec"><span>الالتزامات</span></div>
+            {liabRows.length === 0 && <div className="st-row indent"><span style={{color:"var(--muted)"}}>لا التزامات</span><span className="v">—</span></div>}
+            {liabRows.map((r, i) => <div className="st-row indent" key={i}><span>{r.name}</span><span className="v">{fmtNum(r.v)}</span></div>)}
+            <div className="st-row tot"><span>إجمالي الالتزامات</span><span className="v">{fmtNum(totalLiab)} {cur}</span></div>
+            <div className="st-row sec"><span>حقوق الملكية</span></div>
+            {equityRows.map((r, i) => <div className="st-row indent" key={i}><span>{r.name}</span><span className="v">{fmtNum(r.v)}</span></div>)}
+            <div className="st-row indent"><span>صافي ربح الفترة</span><span className="v">{fmtNum(netIncome)}</span></div>
+            <div className="st-row tot"><span>إجمالي حقوق الملكية</span><span className="v">{fmtNum(totalEquity)} {cur}</span></div>
+            <div className="st-row grand"><span>الالتزامات + حقوق الملكية</span><span className="v">{fmtNum(totalLiab + totalEquity)} {cur}</span></div>
+            <div style={{marginTop:8}}>
+              <span className={`pill ${balanced ? "pill-green" : "pill-red"}`}>{balanced ? "✓ المعادلة متوازنة" : "✕ المعادلة غير متوازنة"}</span>
+            </div>
+          </div>)}
+          {tab === "cash" && (<div>
+            <div className="st-row sec"><span>الأنشطة التشغيلية</span></div>
+            <div className="st-row indent"><span>صافي التدفق التشغيلي</span><span className="v">{cashFlows.operating >= 0 ? "" : "("}{fmtNum(Math.abs(cashFlows.operating))}{cashFlows.operating >= 0 ? "" : ")"}</span></div>
+            <div className="st-row sec"><span>الأنشطة الاستثمارية</span></div>
+            <div className="st-row indent"><span>شراء/بيع أصول ثابتة</span><span className="v">{cashFlows.investing >= 0 ? "" : "("}{fmtNum(Math.abs(cashFlows.investing))}{cashFlows.investing >= 0 ? "" : ")"}</span></div>
+            <div className="st-row sec"><span>الأنشطة التمويلية</span></div>
+            <div className="st-row indent"><span>رأس المال / المسحوبات / القروض</span><span className="v">{cashFlows.financing >= 0 ? "" : "("}{fmtNum(Math.abs(cashFlows.financing))}{cashFlows.financing >= 0 ? "" : ")"}</span></div>
+            <div className="st-row tot"><span>صافي التغير في النقدية</span><span className="v">{fmtNum(netCashChange)} {cur}</span></div>
+            <div className="st-row"><span>الرصيد الافتتاحي</span><span className="v">{fmtNum(openCash)}</span></div>
+            <div className="st-row grand"><span>النقدية في نهاية الفترة</span><span className="v">{fmtNum(openCash + netCashChange)} {cur}</span></div>
+          </div>)}
+        </div>
+      </div></div>
+    </div>
+  );
+}
+
+function Inventory({ db, setDB, toast }) {
+  const [tab, setTab] = useState("products");
+  const [editing, setEditing] = useState(null);
+  const [moveFor, setMoveFor] = useState(null);
+  const [query, setQuery] = useState("");
+  const stockAcc = accountByCode(db, "1104");
+  const cogsAcc = accountByCode(db, "5101");
+  const products = db.products.filter((p) => !query || p.name.includes(query) || (p.sku || "").includes(query));
+  const stockValue = db.products.reduce((s, p) => s + Number(p.qty || 0) * Number(p.cost || 0), 0);
+  const retailValue = db.products.reduce((s, p) => s + Number(p.qty || 0) * Number(p.price || 0), 0);
+  const lowCount = db.products.filter((p) => Number(p.qty) <= Number(p.minQty || 0)).length;
+  const saveProduct = () => {
+    if (!editing.name.trim()) return toast("اسم الصنف مطلوب", "err");
+    if (editing.id) {
+      setDB((prev) => ({ ...prev, products: prev.products.map((p) => (p.id === editing.id ? { ...editing, qty: Number(editing.qty || 0), cost: Number(editing.cost || 0), price: Number(editing.price || 0), minQty: Number(editing.minQty || 0) } : p)) }));
+      toast("تم التحديث ✓");
+    } else {
+      const newP = { ...editing, id: uid(), qty: Number(editing.qty || 0), cost: Number(editing.cost || 0), price: Number(editing.price || 0), minQty: Number(editing.minQty || 0) };
+      setDB((prev) => ({ ...prev, products: [...prev.products, newP] }));
+      toast("تمت الإضافة ✓");
+      if (Number(newP.qty) > 0 && stockAcc) {
+        toast("💡 سجّل قيد رصيد افتتاحي للمخزون من صفحة القيود", "info");
+      }
+    }
+    setEditing(null);
+  };
+  const delProduct = (p) => {
+    if (!confirm(`حذف «${p.name}»؟`)) return;
+    setDB((prev) => ({ ...prev, products: prev.products.filter((x) => x.id !== p.id), movements: prev.movements.filter((m) => m.productId !== p.id) }));
+    toast("تم الحذف ✓");
+  };
+  const applyMovement = (move) => {
+    const product = db.products.find((p) => p.id === moveFor.id);
+    if (!product) return;
+    const qty = Number(move.qty || 0);
+    if (qty <= 0) return toast("الكمية يجب أن تكون > 0", "err");
+    if (move.type === "out" && qty > Number(product.qty)) return toast(`المتاح (${product.qty}) لا يكفي`, "err");
+    const newQty = move.type === "in" ? Number(product.qty) + qty : Number(product.qty) - qty;
+    const mv = { id: uid(), date: move.date || todayISO(), productId: product.id, type: move.type, qty, note: move.note || "", cost: Number(product.cost || 0) };
+    let newEntry = null;
+    if (stockAcc) {
+      const amount = Number((qty * Number(product.cost || 0)).toFixed(2));
+      const cashAcc = accountByCode(db, "1101");
+      if (move.type === "in" && cashAcc && amount > 0) {
+        newEntry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: mv.date, description: `إضافة مخزون نقدي — ${product.name} (${qty})`, status: "posted", ref: "",
+          lines: [{ accountId: stockAcc.id, debit: amount, credit: 0 }, { accountId: cashAcc.id, debit: 0, credit: amount }] };
+      } else if (move.type === "out" && cogsAcc && amount > 0) {
+        newEntry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: mv.date, description: `صرف مخزون (تكلفة) — ${product.name} (${qty})`, status: "posted", ref: "",
+          lines: [{ accountId: cogsAcc.id, debit: amount, credit: 0 }, { accountId: stockAcc.id, debit: 0, credit: amount }] };
+      }
+    }
+    setDB((prev) => ({
+      ...prev,
+      products: prev.products.map((p) => (p.id === product.id ? { ...p, qty: newQty } : p)),
+      movements: [mv, ...prev.movements],
+      entries: newEntry ? [...prev.entries, newEntry] : prev.entries,
+      counters: newEntry ? { ...prev.counters, entry: prev.counters.entry + 1 } : prev.counters,
+    }));
+    toast(newEntry ? "تمت الحركة + قيد محاسبي ✓" : "تمت الحركة ✓");
+    setMoveFor(null);
+  };
+  return (
+    <div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon="📦" color="#2563eb" soft="#eaf1fe" label="عدد الأصناف" value={db.products.length} />
+        <Kpi icon="💰" color="#0e9f6e" soft="#e7f7f0" label="قيمة المخزون (تكلفة)" value={fmtNum(stockValue)} sub={`قيمة البيع: ${fmtNum(retailValue)}`} />
+        <Kpi icon="⚠️" color="#d64545" soft="#fdeeee" label="تحت الحد الأدنى" value={lowCount} />
+        <Kpi icon="🔃" color="#7c3aed" soft="#f1ebfd" label="إجمالي الحركات" value={db.movements.length} />
+      </div>
+      <div className="toolbar">
+        <div className="tabs-row">
+          <button className={`tab-b ${tab === "products" ? "active" : ""}`} onClick={() => setTab("products")}>📦 الأصناف</button>
+          <button className={`tab-b ${tab === "movements" ? "active" : ""}`} onClick={() => setTab("movements")}>🔃 الحركات</button>
+        </div>
+        {tab === "products" && <React.Fragment>
+          <div className="search-wrap"><span className="sic">🔍</span><input className="inp" placeholder="بحث..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+          <button className="btn btn-gold" onClick={() => setEditing({ id:null, name:"", sku:"", category:"دروع", qty:0, cost:0, price:0, minQty:5 })}>➕ صنف</button>
+        </React.Fragment>}
+      </div>
+      {tab === "products" && (
+        <div className="card">
+          <div className="card-h"><h3>📦 الأصناف</h3></div>
+          {products.length === 0 ? <EmptyState icon="📦" title="لا أصناف" text="أضف منتجات المحل" /> : (
+            <div style={{overflowX:"auto"}}>
+            <table>
+              <thead><tr><th>الصنف</th><th>الكود</th><th>الفئة</th><th>الكمية</th><th>التكلفة</th><th>سعر البيع</th><th>الهامش</th><th>القيمة</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                {products.map((p) => {
+                  const marginPct = Number(p.price) > 0 ? ((Number(p.price) - Number(p.cost)) / Number(p.price)) * 100 : 0;
+                  const low = Number(p.qty) <= Number(p.minQty || 0);
+                  return (
+                    <tr key={p.id}>
+                      <td><b>{p.name}</b></td>
+                      <td className="t-num" style={{color:"var(--muted)"}}>{p.sku || "—"}</td>
+                      <td><span className="pill pill-gold">{p.category || "عام"}</span></td>
+                      <td className={`t-num ${low ? "stock-low" : ""}`}>{p.qty} {low && "⚠️"}</td>
+                      <td className="t-num">{fmtNum(p.cost)}</td>
+                      <td className="t-num">{fmtNum(p.price)}</td>
+                      <td className="t-num" style={{color:marginPct>=30?"var(--green)":"var(--muted)"}}>{marginPct.toFixed(0)}%</td>
+                      <td className="t-num"><b>{fmtNum(Number(p.qty) * Number(p.cost))}</b></td>
+                      <td><span className="mini-act">
+                        <button className="iact" title="حركة" onClick={() => setMoveFor({ id:p.id, name:p.name, type:"in", qty:"", note:"", date:todayISO() })}>🔃</button>
+                        <button className="iact" title="تعديل" onClick={() => setEditing({ ...p })}>✏️</button>
+                        <button className="iact del" title="حذف" onClick={() => delProduct(p)}>🗑</button>
+                      </span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            </div>
+          )}
+        </div>
+      )}
+      {tab === "movements" && (
+        <div className="card">
+          <div className="card-h"><h3>🔃 الحركات</h3><span className="pill pill-gold">{db.movements.length}</span></div>
+          {db.movements.length === 0 ? <EmptyState icon="🔃" title="لا حركات" text="سجّل الحركات من زر 🔃 بجانب كل صنف" /> : (
+            <table>
+              <thead><tr><th>التاريخ</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>القيمة (تكلفة)</th><th>ملاحظة</th></tr></thead>
+              <tbody>
+                {db.movements.map((m) => {
+                  const prod = db.products.find((p) => p.id === m.productId);
+                  return (<tr key={m.id}>
+                    <td>{fmtDate(m.date)}</td>
+                    <td><b>{prod ? prod.name : "صنف محذوف"}</b></td>
+                    <td>{m.type === "in" ? <span className="pill pill-green">⬇ إدخال</span> : <span className="pill pill-red">⬆ إخراج</span>}</td>
+                    <td className="t-num">{m.qty}</td>
+                    <td className="t-num">{fmtNum(Number(m.qty) * Number(m.cost || 0))}</td>
+                    <td style={{color:"var(--muted)",fontSize:12.5}}>{m.note || "—"}</td>
+                  </tr>);
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+      {editing && (
+        <Modal title={editing.id ? "تعديل صنف" : "صنف جديد"} onClose={() => setEditing(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setEditing(null)}>إلغاء</button><button className="btn btn-gold" onClick={saveProduct}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div style={{gridColumn:"1/-1"}}><label className="fl">الاسم *</label><input className="inp" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="درع كريستال فاخر 25سم" /></div>
+            <div><label className="fl">الكود (SKU)</label><input className="inp" value={editing.sku || ""} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} placeholder="DR-001" /></div>
+            <div><label className="fl">الفئة</label>
+              <select className="inp" value={editing.category || "دروع"} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
+                {["دروع","ميداليات","أوشحة","هدايا","كؤوس","شهادات","إكسسوارات","أخرى"].map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div><label className="fl">الكمية</label><input className="inp" type="number" min="0" value={editing.qty} onChange={(e) => setEditing({ ...editing, qty: e.target.value })} /></div>
+            <div><label className="fl">الحد الأدنى</label><input className="inp" type="number" min="0" value={editing.minQty} onChange={(e) => setEditing({ ...editing, minQty: e.target.value })} /></div>
+            <div><label className="fl">التكلفة</label><input className="inp" type="number" step="0.01" min="0" value={editing.cost} onChange={(e) => setEditing({ ...editing, cost: e.target.value })} /></div>
+            <div><label className="fl">سعر البيع</label><input className="inp" type="number" step="0.01" min="0" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} /></div>
+          </div>
+          {Number(editing.price) > 0 && Number(editing.cost) >= 0 && (
+            <div style={{marginTop:12,padding:"10px 13px",background:"var(--gold-soft)",borderRadius:"10px",fontSize:13,color:"#7a5a1e"}}>
+              💹 هامش الربح: <b>{(((Number(editing.price) - Number(editing.cost)) / Number(editing.price)) * 100).toFixed(1)}%</b> · ربح الوحدة: <b>{fmtNum(Number(editing.price) - Number(editing.cost))} {db.meta.currency}</b>
+            </div>
+          )}
+        </Modal>
+      )}
+      {moveFor && (
+        <Modal title={`حركة مخزون — ${moveFor.name}`} onClose={() => setMoveFor(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setMoveFor(null)}>إلغاء</button><button className="btn btn-gold" onClick={() => applyMovement(moveFor)}>✅ تنفيذ</button></React.Fragment>}>
+          <div className="frow">
+            <div><label className="fl">النوع</label>
+              <select className="inp" value={moveFor.type} onChange={(e) => setMoveFor({ ...moveFor, type: e.target.value })}>
+                <option value="in">⬇ إدخال</option>
+                <option value="out">⬆ إخراج</option>
+              </select>
+            </div>
+            <div><label className="fl">التاريخ</label><input className="inp" type="date" value={moveFor.date} onChange={(e) => setMoveFor({ ...moveFor, date: e.target.value })} /></div>
+            <div><label className="fl">الكمية *</label><input className="inp" type="number" min="1" value={moveFor.qty} onChange={(e) => setMoveFor({ ...moveFor, qty: e.target.value })} /></div>
+          </div>
+          <div style={{marginTop:12}}><label className="fl">ملاحظة</label><input className="inp" value={moveFor.note} onChange={(e) => setMoveFor({ ...moveFor, note: e.target.value })} placeholder="توريد من مورد / صرف لطلبية..." /></div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function SalesInvoices({ db, setDB, toast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [viewInv, setViewInv] = useState(null);
+  const [payFor, setPayFor] = useState(null);
+  const [payAmt, setPayAmt] = useState("");
+  const [payVia, setPayVia] = useState("1101");
+  const [query, setQuery] = useState("");
+  const blankInvoice = () => ({
+    number: `INV-${String(db.counters.invoice).padStart(4, "0")}`,
+    date: todayISO(), customerId: "", note: "", vatApplied: true, items: [],
+    paymentType: "cash", paid: 0,
+  });
+  const [form, setForm] = useState(blankInvoice);
+  const addItem = () => setForm((prev) => ({ ...prev, items: [...prev.items, { kind:"product", productId:"", name:"", qty:1, price:0, cost:0 }] }));
+  const updItem = (idx, patch) => setForm((prev) => ({ ...prev, items: prev.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) }));
+  const rmItem = (idx) => setForm((prev) => ({ ...prev, items: prev.items.filter((_, i) => i !== idx) }));
+  const onPickProduct = (idx, productId) => {
+    const prod = db.products.find((p) => p.id === productId);
+    if (!prod) return updItem(idx, { productId, name:"", price:0, cost:0 });
+    updItem(idx, { productId, kind:"product", name:prod.name, price:Number(prod.price), cost:Number(prod.cost) });
+  };
+  const subtotal = form.items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.price || 0), 0);
+  const vatAmt = form.vatApplied ? Number(((subtotal * Number(db.meta.vatRate || 0)) / 100).toFixed(2)) : 0;
+  const total = Number((subtotal + vatAmt).toFixed(2));
+  const costTotal = form.items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.cost || 0), 0);
+  const revAccountForItem = (it) => {
+    const prod = db.products.find((p) => p.id === it.productId);
+    const catMap = { "دروع":"4101", "ميداليات":"4102", "أوشحة":"4103", "هدايا":"4104", "كؤوس":"4101", "شهادات":"4104", "إكسسوارات":"4104" };
+    if (prod && catMap[prod.category]) return accountByCode(db, catMap[prod.category]);
+    if (it.kind === "service") return accountByCode(db, "4105");
+    return accountByCode(db, "4109");
+  };
+  const saveInvoice = () => {
+    if (!form.items.length) return toast("أضف بنداً واحداً على الأقل", "err");
+    if (form.items.some((it) => !it.name && !it.productId)) return toast("أكمل البنود", "err");
+    if (form.items.some((it) => Number(it.qty) <= 0)) return toast("الكميات يجب أن تكون > 0", "err");
+    const vatAcc = accountByCode(db, "2103");
+    const cogsAcc = accountByCode(db, "5101");
+    const stockAcc = accountByCode(db, "1104");
+    for (const it of form.items) {
+      if (!it.productId) continue;
+      const prod = db.products.find((p) => p.id === it.productId);
+      if (prod && Number(it.qty) > Number(prod.qty)) return toast(`الكمية غير متاحة: ${prod.name} (المتاح ${prod.qty})`, "err");
+    }
+    const lines = [];
+    const payAcc = accountByCode(db, form.paymentType === "credit" ? "1103" : payVia);
+    if (payAcc) lines.push({ accountId: payAcc.id, debit: total, credit: 0 });
+    const revGroups = {};
+    form.items.forEach((it) => {
+      const acc = revAccountForItem(it);
+      if (!acc) return;
+      const amt = Number((Number(it.qty) * Number(it.price)).toFixed(2));
+      revGroups[acc.id] = (revGroups[acc.id] || 0) + amt;
+    });
+    Object.entries(revGroups).forEach(([accId, amt]) => lines.push({ accountId: accId, debit: 0, credit: Number(amt.toFixed(2)) }));
+    if (vatAmt > 0 && vatAcc) lines.push({ accountId: vatAcc.id, debit: 0, credit: vatAmt });
+    if (costTotal > 0 && cogsAcc && stockAcc) {
+      lines.push({ accountId: cogsAcc.id, debit: Number(costTotal.toFixed(2)), credit: 0 });
+      lines.push({ accountId: stockAcc.id, debit: 0, credit: Number(costTotal.toFixed(2)) });
+    }
+    const inv = {
+      ...form, id: uid(), subtotal: Number(subtotal.toFixed(2)), vat: vatAmt, total,
+      costTotal: Number(costTotal.toFixed(2)), status: form.paymentType === "credit" ? "unpaid" : (Number(form.paid) >= total ? "paid" : "partial"),
+      customerName: (db.customers.find((c) => c.id === form.customerId) || {}).name || "عميل نقدي",
+    };
+    const entry = {
+      id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: form.date,
+      description: `فاتورة بيع ${inv.number} — ${inv.customerName}`, status: "posted", ref: inv.number, lines,
+    };
+    const newProducts = [...db.products];
+    const newMovements = [];
+    form.items.forEach((it) => {
+      if (!it.productId) return;
+      const idxP = newProducts.findIndex((p) => p.id === it.productId);
+      if (idxP >= 0) {
+        newProducts[idxP] = { ...newProducts[idxP], qty: Number(newProducts[idxP].qty) - Number(it.qty) };
+        newMovements.push({ id: uid(), date: form.date, productId: it.productId, type: "out", qty: Number(it.qty), note: `بيع — ${inv.number}`, cost: Number(it.cost || newProducts[idxP].cost || 0) });
+      }
+    });
+    setDB((prev) => ({
+      ...prev, invoices: [inv, ...prev.invoices], products: newProducts, movements: [...newMovements, ...prev.movements],
+      entries: [...prev.entries, entry], counters: { ...prev.counters, invoice: prev.counters.invoice + 1, entry: prev.counters.entry + 1 },
+    }));
+    toast(`تم حفظ ${inv.number} + القيد ✓`);
+    setShowForm(false);
+    setForm(blankInvoice());
+  };
+  const registerPayment = () => {
+    const inv = payFor;
+    const amt = Number(payAmt || 0);
+    if (amt <= 0) return toast("أدخل مبلغاً صحيحاً", "err");
+    const remaining = Number(inv.total) - Number(inv.paid || 0);
+    if (amt > remaining + 0.005) return toast(`المبلغ أكبر من المتبقي (${fmtNum(remaining)})`, "err");
+    const custAcc = accountByCode(db, "1103");
+    const viaAcc = accountByCode(db, payVia);
+    if (!custAcc || !viaAcc) return toast("حسابات التحصيل غير مكتملة", "err");
+    const entry = {
+      id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: todayISO(),
+      description: `تحصيل من ${inv.customerName} — ${inv.number}`, status: "posted", ref: inv.number,
+      lines: [{ accountId: viaAcc.id, debit: amt, credit: 0 }, { accountId: custAcc.id, debit: 0, credit: amt }],
+    };
+    const newPaid = Number(inv.paid || 0) + amt;
+    setDB((prev) => ({
+      ...prev,
+      invoices: prev.invoices.map((iv) => (iv.id === inv.id ? { ...iv, paid: newPaid, status: newPaid >= Number(iv.total) ? "paid" : "partial" } : iv)),
+      entries: [...prev.entries, entry], counters: { ...prev.counters, entry: prev.counters.entry + 1 },
+    }));
+    toast("تم التحصيل ✓");
+    setPayFor(null); setPayAmt("");
+  };
+  const delInvoice = (inv) => {
+    if (!confirm(`حذف ${inv.number} وقيدها؟`)) return;
+    setDB((prev) => ({ ...prev, invoices: prev.invoices.filter((x) => x.id !== inv.id), entries: prev.entries.filter((e2) => e2.ref !== inv.number) }));
+    toast("تم الحذف ✓");
+  };
+  const list = db.invoices.filter((iv) => !query || iv.number.includes(query) || (iv.customerName || "").includes(query));
+  const totals = db.invoices.reduce((acc, iv) => ({ total: acc.total + Number(iv.total), paid: acc.paid + Number(iv.paid || 0) }), { total:0, paid:0 });
+  const statusPill = (iv) => iv.status === "paid" ? <span className="pill pill-green">مسددة</span> : iv.status === "partial" ? <span className="pill pill-gold">جزئية</span> : <span className="pill pill-red">آجلة</span>;
+  return (
+    <div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon="🧾" color="#2563eb" soft="#eaf1fe" label="عدد الفواتير" value={db.invoices.length} />
+        <Kpi icon="💰" color="#0e9f6e" soft="#e7f7f0" label="إجمالي المبيعات" value={fmtNum(totals.total)} />
+        <Kpi icon="✅" color="#0e9f6e" soft="#e7f7f0" label="المحصّل" value={fmtNum(totals.paid)} />
+        <Kpi icon="⏳" color="#d64545" soft="#fdeeee" label="المتبقي" value={fmtNum(totals.total - totals.paid)} />
+      </div>
+      <div className="toolbar">
+        <div className="search-wrap"><span className="sic">🔍</span><input className="inp" placeholder="بحث برقم الفاتورة أو العميل..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <button className="btn btn-gold" onClick={() => { setForm(blankInvoice()); addItem(); setShowForm(true); }}>➕ فاتورة بيع</button>
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>🧾 المبيعات</h3></div>
+        {list.length === 0 ? <EmptyState icon="🧾" title="لا فواتير" text="أنشئ أول فاتورة بيع" /> : (
+          <div style={{overflowX:"auto"}}>
+          <table>
+            <thead><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>
+              {list.map((iv) => (<tr key={iv.id}>
+                <td className="t-num"><b>{iv.number}</b></td>
+                <td>{fmtDate(iv.date)}</td>
+                <td>{iv.customerName}</td>
+                <td className="t-num"><b>{fmtNum(iv.total)}</b></td>
+                <td className="t-num t-debit">{fmtNum(iv.paid || 0)}</td>
+                <td className="t-num t-credit">{fmtNum(Number(iv.total) - Number(iv.paid || 0))}</td>
+                <td>{statusPill(iv)}</td>
+                <td><span className="mini-act">
+                  <button className="iact" title="عرض" onClick={() => setViewInv(iv)}>👁</button>
+                  {Number(iv.paid || 0) < Number(iv.total) && <button className="iact" title="تحصيل" onClick={() => { setPayFor(iv); setPayAmt(String((Number(iv.total) - Number(iv.paid || 0)).toFixed(2))); }}>💵</button>}
+                  <button className="iact del" title="حذف" onClick={() => delInvoice(iv)}>🗑</button>
+                </span></td>
+              </tr>))}
+            </tbody>
+          </table>
+          </div>
+        )}
+      </div>
+      {showForm && (
+        <Modal wide title={`فاتورة بيع — ${form.number}`} onClose={() => setShowForm(false)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setShowForm(false)}>إلغاء</button><button className="btn btn-gold" onClick={saveInvoice}>💾 حفظ + القيد</button></React.Fragment>}>
+          <div className="frow">
+            <div><label className="fl">التاريخ</label><input className="inp" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div><label className="fl">العميل</label>
+              <select className="inp" value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })}>
+                <option value="">— عميل نقدي —</option>
+                {db.customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div><label className="fl">الدفع</label>
+              <select className="inp" value={form.paymentType} onChange={(e) => setForm({ ...form, paymentType: e.target.value })}>
+                <option value="cash">نقدي</option><option value="credit">آجل</option>
+              </select>
+            </div>
+            {form.paymentType === "cash" && (
+              <div><label className="fl">التحصيل</label>
+                <select className="inp" value={payVia} onChange={(e) => setPayVia(e.target.value)}>
+                  <option value="1101">الصندوق</option><option value="1102">البنك</option>
+                </select>
+              </div>
+            )}
+          </div>
+          <div className="hr"></div>
+          <div style={{fontWeight:700,marginBottom:7,fontSize:13}}>البنود</div>
+          {form.items.map((it, idx) => (
+            <div key={idx} style={{display:"grid",gridTemplateColumns:"1fr 150px 80px 120px 34px",gap:8,marginBottom:8,alignItems:"center"}}>
+              <select className="inp" value={it.productId} onChange={(e) => onPickProduct(idx, e.target.value)}>
+                <option value="">— اختر منتجاً —</option>
+                {db.products.map((p) => <option key={p.id} value={p.id}>{p.name} (متاح: {p.qty})</option>)}
+              </select>
+              <input className="inp" placeholder="أو بند حر / خدمة" value={it.name} onChange={(e) => updItem(idx, { name: e.target.value, kind: e.target.value && !it.productId ? "service" : it.kind, cost: it.productId ? it.cost : 0 })} />
+              <input className="inp t-num" type="number" min="1" title="الكمية" value={it.qty} onChange={(e) => updItem(idx, { qty: e.target.value })} />
+              <input className="inp t-num" type="number" step="0.01" min="0" title="السعر" value={it.price} onChange={(e) => updItem(idx, { price: e.target.value })} />
+              <button className="iact del" onClick={() => rmItem(idx)}>✕</button>
+            </div>
+          ))}
+          <button className="btn btn-sm btn-ghost" onClick={addItem}>➕ بند</button>
+          <div className="hr"></div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:9}}>
+            <label style={{display:"flex",alignItems:"center",gap:7,fontSize:13.5,fontWeight:700,cursor:"pointer"}}>
+              <input type="checkbox" checked={form.vatApplied} onChange={(e) => setForm({ ...form, vatApplied: e.target.checked })} style={{width:16,height:16,accentColor:"var(--gold)"}} />
+              ضريبة ({db.meta.vatRate}%)
+            </label>
+            <div style={{textAlign:"left",fontSize:13.5,lineHeight:1.9}}>
+              <div>قبل الضريبة: <b className="t-num">{fmtNum(subtotal)}</b></div>
+              <div>الضريبة: <b className="t-num">{fmtNum(vatAmt)}</b></div>
+              <div style={{fontSize:17,color:"var(--gold)"}}>الإجمالي: <b className="t-num">{fmtNum(total)} {db.meta.currency}</b></div>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {viewInv && (
+        <Modal title={`فاتورة ${viewInv.number}`} onClose={() => setViewInv(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setViewInv(null)}>إغلاق</button><button className="btn btn-dark" onClick={() => window.print()}>🖨 طباعة</button></React.Fragment>}>
+          <div className="stmt-hd" style={{borderBottom:"3px double var(--line)",paddingBottom:12,marginBottom:12,textAlign:"center"}}>
+            <h2 className="brand-font">{db.meta.businessName}</h2>
+            <p style={{color:"var(--muted)",fontSize:12.5,marginTop:3}}>{db.meta.address} {db.meta.phone && `· ${db.meta.phone}`} {db.meta.taxNumber && `· رقم ضريبي: ${db.meta.taxNumber}`}</p>
+            <p style={{marginTop:7,fontWeight:700}}>فاتورة ضريبية {viewInv.number} — {fmtDate(viewInv.date)}</p>
+            <p style={{color:"var(--muted)",fontSize:13}}>العميل: {viewInv.customerName}</p>
+          </div>
+          <table>
+            <thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+            <tbody>
+              {viewInv.items.map((it, i) => (<tr key={i}><td>{it.name || (db.products.find((p) => p.id === it.productId) || {}).name}</td><td className="t-num">{it.qty}</td><td className="t-num">{fmtNum(it.price)}</td><td className="t-num"><b>{fmtNum(Number(it.qty) * Number(it.price))}</b></td></tr>))}
+            </tbody>
+          </table>
+          <div style={{marginTop:12,textAlign:"left",fontSize:13.5,lineHeight:2}}>
+            <div>قبل الضريبة: <b className="t-num">{fmtNum(viewInv.subtotal)}</b></div>
+            <div>الضريبة ({db.meta.vatRate}%): <b className="t-num">{fmtNum(viewInv.vat)}</b></div>
+            <div style={{fontSize:16,color:"var(--gold)"}}>الإجمالي: <b className="t-num">{fmtNum(viewInv.total)} {db.meta.currency}</b></div>
+            <div>المدفوع: <b className="t-num t-debit">{fmtNum(viewInv.paid || 0)}</b> — المتبقي: <b className="t-num t-credit">{fmtNum(Number(viewInv.total) - Number(viewInv.paid || 0))}</b></div>
+          </div>
+        </Modal>
+      )}
+      {payFor && (
+        <Modal title={`تحصيل دفعة — ${payFor.number}`} onClose={() => setPayFor(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setPayFor(null)}>إلغاء</button><button className="btn btn-green" onClick={registerPayment}>💵 تحصيل</button></React.Fragment>}>
+          <div style={{padding:"10px 13px",background:"var(--gold-soft)",borderRadius:"10px",fontSize:13.5,color:"#7a5a1e",marginBottom:12}}>
+            المتبقي: <b>{fmtNum(Number(payFor.total) - Number(payFor.paid || 0))} {db.meta.currency}</b>
+          </div>
+          <div className="frow">
+            <div><label className="fl">المبلغ</label><input className="inp" type="number" step="0.01" min="0" value={payAmt} onChange={(e) => setPayAmt(e.target.value)} /></div>
+            <div><label className="fl">الوسيلة</label>
+              <select className="inp" value={payVia} onChange={(e) => setPayVia(e.target.value)}>
+                <option value="1101">الصندوق</option><option value="1102">البنك</option>
+              </select>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Purchases({ db, setDB, toast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [payFor, setPayFor] = useState(null);
+  const [payAmt, setPayAmt] = useState("");
+  const [payVia, setPayVia] = useState("1101");
+  const blankPurchase = () => ({ number: `PUR-${String(db.counters.purchase).padStart(4, "0")}`, date: todayISO(), supplierId: "", note: "", vatApplied: true, items: [], paymentType: "cash", paid: 0 });
+  const [form, setForm] = useState(blankPurchase);
+  const addItem = () => setForm((prev) => ({ ...prev, items: [...prev.items, { productId:"", name:"", qty:1, price:0 }] }));
+  const updItem = (idx, patch) => setForm((prev) => ({ ...prev, items: prev.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) }));
+  const rmItem = (idx) => setForm((prev) => ({ ...prev, items: prev.items.length <= 1 ? prev.items : prev.items.filter((_, i) => i !== idx) }));
+  const onPickProduct = (idx, productId) => {
+    const prod = db.products.find((p) => p.id === productId);
+    updItem(idx, prod ? { productId, name: prod.name, price: Number(prod.cost) } : { productId, name: "", price: 0 });
+  };
+  const subtotal = form.items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.price || 0), 0);
+  const vatAmt = form.vatApplied ? Number(((subtotal * Number(db.meta.vatRate || 0)) / 100).toFixed(2)) : 0;
+  const total = Number((subtotal + vatAmt).toFixed(2));
+  const savePurchase = () => {
+    if (!form.items.length || form.items.some((it) => !it.name)) return toast("أكمل البنود", "err");
+    const stockAcc = accountByCode(db, "1104");
+    const vatInAcc = accountByCode(db, "1106");
+    const payAcc = accountByCode(db, form.paymentType === "credit" ? "2101" : payVia);
+    if (!stockAcc || !payAcc) return toast("الحسابات غير مكتملة", "err");
+    const lines = [];
+    form.items.forEach((it) => {
+      const amt = Number((Number(it.qty) * Number(it.price)).toFixed(2));
+      if (it.productId) {
+        lines.push({ accountId: stockAcc.id, debit: amt, credit: 0 });
+      } else {
+        const expAcc = accountByCode(db, "5299");
+        if (expAcc) lines.push({ accountId: expAcc.id, debit: amt, credit: 0 });
+      }
+    });
+    if (vatAmt > 0 && vatInAcc) lines.push({ accountId: vatInAcc.id, debit: vatAmt, credit: 0 });
+    lines.push({ accountId: payAcc.id, debit: 0, credit: total });
+    const sup = db.suppliers.find((s) => s.id === form.supplierId);
+    const pur = { ...form, id: uid(), subtotal: Number(subtotal.toFixed(2)), vat: vatAmt, total, supplierName: sup ? sup.name : "مورد نقدي", status: form.paymentType === "credit" ? "unpaid" : (Number(form.paid) >= total ? "paid" : "partial") };
+    const entry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: form.date, description: `فاتورة شراء ${pur.number} — ${pur.supplierName}`, status: "posted", ref: pur.number, lines };
+    const newProducts = [...db.products];
+    const newMovements = [];
+    form.items.forEach((it) => {
+      if (!it.productId) return;
+      const idxP = newProducts.findIndex((p) => p.id === it.productId);
+      if (idxP >= 0) {
+        const newQty = Number(newProducts[idxP].qty) + Number(it.qty);
+        const newCost = Number(it.price) > 0 ? Number(it.price) : Number(newProducts[idxP].cost);
+        newProducts[idxP] = { ...newProducts[idxP], qty: newQty, cost: newCost };
+        newMovements.push({ id: uid(), date: form.date, productId: it.productId, type: "in", qty: Number(it.qty), note: `شراء — ${pur.number}`, cost: newCost });
+      }
+    });
+    setDB((prev) => ({ ...prev, purchases: [pur, ...prev.purchases], products: newProducts, movements: [...newMovements, ...prev.movements], entries: [...prev.entries, entry], counters: { ...prev.counters, purchase: prev.counters.purchase + 1, entry: prev.counters.entry + 1 } }));
+    toast(`تم حفظ ${pur.number} ✓`);
+    setShowForm(false);
+    setForm(blankPurchase());
+  };
+  const registerPayment = () => {
+    const pur = payFor;
+    const amt = Number(payAmt || 0);
+    if (amt <= 0) return toast("أدخل مبلغاً صحيحاً", "err");
+    const remaining = Number(pur.total) - Number(pur.paid || 0);
+    if (amt > remaining + 0.005) return toast(`المبلغ أكبر من المتبقي (${fmtNum(remaining)})`, "err");
+    const supAcc = accountByCode(db, "2101");
+    const viaAcc = accountByCode(db, payVia);
+    const entry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: todayISO(), description: `سداد للمورد ${pur.supplierName} — ${pur.number}`, status: "posted", ref: pur.number, lines: [{ accountId: supAcc.id, debit: amt, credit: 0 }, { accountId: viaAcc.id, debit: 0, credit: amt }] };
+    const newPaid = Number(pur.paid || 0) + amt;
+    setDB((prev) => ({ ...prev, purchases: prev.purchases.map((x) => (x.id === pur.id ? { ...x, paid: newPaid, status: newPaid >= Number(x.total) ? "paid" : "partial" } : x)), entries: [...prev.entries, entry], counters: { ...prev.counters, entry: prev.counters.entry + 1 } }));
+    toast("تم السداد ✓");
+    setPayFor(null);
+  };
+  const delPurchase = (pur) => {
+    if (!confirm(`حذف ${pur.number}؟`)) return;
+    setDB((prev) => ({ ...prev, purchases: prev.purchases.filter((x) => x.id !== pur.id), entries: prev.entries.filter((e2) => e2.ref !== pur.number) }));
+    toast("تم الحذف ✓");
+  };
+  const totals = db.purchases.reduce((acc, p) => ({ total: acc.total + Number(p.total), paid: acc.paid + Number(p.paid || 0) }), { total:0, paid:0 });
+  return (
+    <div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon="🛒" color="#7c3aed" soft="#f1ebfd" label="عدد الفواتير" value={db.purchases.length} />
+        <Kpi icon="💸" color="#d64545" soft="#fdeeee" label="إجمالي المشتريات" value={fmtNum(totals.total)} />
+        <Kpi icon="✅" color="#0e9f6e" soft="#e7f7f0" label="المسدد" value={fmtNum(totals.paid)} />
+        <Kpi icon="⏳" color="#ea8600" soft="#fdf3e3" label="مستحق للموردين" value={fmtNum(totals.total - totals.paid)} />
+      </div>
+      <div className="toolbar">
+        <button className="btn btn-gold" onClick={() => { setForm(blankPurchase()); addItem(); setShowForm(true); }}>➕ فاتورة شراء</button>
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>🛒 المشتريات</h3></div>
+        {db.purchases.length === 0 ? <EmptyState icon="🛒" title="لا مشتريات" text="سجّل فواتير الشراء من الموردين" /> : (
+          <div style={{overflowX:"auto"}}>
+          <table>
+            <thead><tr><th>الرقم</th><th>التاريخ</th><th>المورد</th><th>الإجمالي</th><th>المدفوع</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>{db.purchases.map((p) => (<tr key={p.id}>
+              <td className="t-num"><b>{p.number}</b></td><td>{fmtDate(p.date)}</td><td>{p.supplierName}</td>
+              <td className="t-num"><b>{fmtNum(p.total)}</b></td><td className="t-num t-debit">{fmtNum(p.paid || 0)}</td>
+              <td>{p.status === "paid" ? <span className="pill pill-green">مسددة</span> : p.status === "partial" ? <span className="pill pill-gold">جزئية</span> : <span className="pill pill-red">آجلة</span>}</td>
+              <td><span className="mini-act">
+                {Number(p.paid || 0) < Number(p.total) && <button className="iact" title="سداد" onClick={() => { setPayFor(p); setPayAmt(String((Number(p.total) - Number(p.paid || 0)).toFixed(2))); }}>💵</button>}
+                <button className="iact del" title="حذف" onClick={() => delPurchase(p)}>🗑</button>
+              </span></td>
+            </tr>))}</tbody>
+          </table>
+          </div>
+        )}
+      </div>
+      {showForm && (
+        <Modal wide title={`فاتورة شراء — ${form.number}`} onClose={() => setShowForm(false)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setShowForm(false)}>إلغاء</button><button className="btn btn-gold" onClick={savePurchase}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div><label className="fl">التاريخ</label><input className="inp" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+            <div><label className="fl">المورد</label>
+              <select className="inp" value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })}>
+                <option value="">— مورد نقدي —</option>
+                {db.suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div><label className="fl">الدفع</label>
+              <select className="inp" value={form.paymentType} onChange={(e) => setForm({ ...form, paymentType: e.target.value })}>
+                <option value="cash">نقدي</option><option value="credit">آجل</option>
+              </select>
+            </div>
+            {form.paymentType === "cash" && <div><label className="fl">من حساب</label>
+              <select className="inp" value={payVia} onChange={(e) => setPayVia(e.target.value)}><option value="1101">الصندوق</option><option value="1102">البنك</option></select>
+            </div>}
+          </div>
+          <div className="hr"></div>
+          {form.items.map((it, idx) => (
+            <div key={idx} style={{display:"grid",gridTemplateColumns:"1fr 1fr 80px 120px 34px",gap:8,marginBottom:8,alignItems:"center"}}>
+              <select className="inp" value={it.productId} onChange={(e) => onPickProduct(idx, e.target.value)}>
+                <option value="">— منتج من المخزون —</option>
+                {db.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <input className="inp" placeholder="أو بند (مصروف/أصل)" value={it.name} onChange={(e) => updItem(idx, { name: e.target.value })} />
+              <input className="inp t-num" type="number" min="1" title="الكمية" value={it.qty} onChange={(e) => updItem(idx, { qty: e.target.value })} />
+              <input className="inp t-num" type="number" step="0.01" min="0" title="التكلفة" value={it.price} onChange={(e) => updItem(idx, { price: e.target.value })} />
+              <button className="iact del" onClick={() => rmItem(idx)}>✕</button>
+            </div>
+          ))}
+          <button className="btn btn-sm btn-ghost" onClick={addItem}>➕ بند</button>
+          <div className="hr"></div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:9}}>
+            <label style={{display:"flex",alignItems:"center",gap:7,fontWeight:700,cursor:"pointer"}}>
+              <input type="checkbox" checked={form.vatApplied} onChange={(e) => setForm({ ...form, vatApplied: e.target.checked })} style={{width:16,height:16,accentColor:"var(--gold)"}} /> ضريبة مدخلات ({db.meta.vatRate}%)
+            </label>
+            <div style={{textAlign:"left",fontSize:13.5,lineHeight:1.9}}>
+              <div>قبل الضريبة: <b className="t-num">{fmtNum(subtotal)}</b></div>
+              <div>الضريبة: <b className="t-num">{fmtNum(vatAmt)}</b></div>
+              <div style={{fontSize:17,color:"var(--gold)"}}>الإجمالي: <b className="t-num">{fmtNum(total)} {db.meta.currency}</b></div>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {payFor && (
+        <Modal title={`سداد للمورد — ${payFor.number}`} onClose={() => setPayFor(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setPayFor(null)}>إلغاء</button><button className="btn btn-green" onClick={registerPayment}>💵 سداد</button></React.Fragment>}>
+          <div style={{padding:"10px 13px",background:"var(--gold-soft)",borderRadius:"10px",fontSize:13.5,color:"#7a5a1e",marginBottom:12}}>
+            المتبقي: <b>{fmtNum(Number(payFor.total) - Number(payFor.paid || 0))} {db.meta.currency}</b>
+          </div>
+          <div className="frow">
+            <div><label className="fl">المبلغ</label><input className="inp" type="number" step="0.01" value={payAmt} onChange={(e) => setPayAmt(e.target.value)} /></div>
+            <div><label className="fl">من حساب</label><select className="inp" value={payVia} onChange={(e) => setPayVia(e.target.value)}><option value="1101">الصندوق</option><option value="1102">البنك</option></select></div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Parties({ db, setDB, toast }) {
+  const [tab, setTab] = useState("customers");
+  const [editing, setEditing] = useState(null);
+  const custBalances = useMemo(() => {
+    const map = {};
+    db.invoices.forEach((iv) => { map[iv.customerId || "cash"] = (map[iv.customerId || "cash"] || 0) + (Number(iv.total) - Number(iv.paid || 0)); });
+    return map;
+  }, [db.invoices]);
+  const supBalances = useMemo(() => {
+    const map = {};
+    db.purchases.forEach((p) => { map[p.supplierId || "cash"] = (map[p.supplierId || "cash"] || 0) + (Number(p.total) - Number(p.paid || 0)); });
+    return map;
+  }, [db.purchases]);
+  const saveParty = () => {
+    if (!editing.name.trim()) return toast("الاسم مطلوب", "err");
+    const key = tab === "customers" ? "customers" : "suppliers";
+    if (editing.id) {
+      setDB((prev) => ({ ...prev, [key]: prev[key].map((x) => (x.id === editing.id ? { ...editing, name: editing.name.trim() } : x)) }));
+      toast("تم التحديث ✓");
+    } else {
+      setDB((prev) => ({ ...prev, [key]: [...prev[key], { ...editing, id: uid(), name: editing.name.trim() }] }));
+      toast("تمت الإضافة ✓");
+    }
+    setEditing(null);
+  };
+  const delParty = (party) => {
+    if (!confirm(`حذف «${party.name}»؟`)) return;
+    const key = tab === "customers" ? "customers" : "suppliers";
+    setDB((prev) => ({ ...prev, [key]: prev[key].filter((x) => x.id !== party.id) }));
+    toast("تم الحذف ✓");
+  };
+  const list = tab === "customers" ? db.customers : db.suppliers;
+  const bals = tab === "customers" ? custBalances : supBalances;
+  const totalDue = Object.values(bals).reduce((s, v) => s + v, 0);
+  return (
+    <div>
+      <div className="toolbar">
+        <div className="tabs-row">
+          <button className={`tab-b ${tab === "customers" ? "active" : ""}`} onClick={() => setTab("customers")}>🧍 العملاء</button>
+          <button className={`tab-b ${tab === "suppliers" ? "active" : ""}`} onClick={() => setTab("suppliers")}>🏭 الموردون</button>
+        </div>
+        <button className="btn btn-gold" onClick={() => setEditing({ id:null, name:"", phone:"", address:"", note:"" })}>➕ {tab === "customers" ? "عميل" : "مورد"}</button>
+      </div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon={tab === "customers" ? "🧍" : "🏭"} color="#2563eb" soft="#eaf1fe" label={tab === "customers" ? "عدد العملاء" : "عدد الموردين"} value={list.length} />
+        <Kpi icon="💰" color="#d64545" soft="#fdeeee" label={tab === "customers" ? "مستحق عليهم" : "مستحق لهم"} value={fmtNum(totalDue)} />
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>{tab === "customers" ? "🧍 العملاء" : "🏭 الموردون"}</h3></div>
+        {list.length === 0 ? <EmptyState icon={tab === "customers" ? "🧍" : "🏭"} title={tab === "customers" ? "لا عملاء" : "لا موردون"} text="أضف الأطراف التي تتعامل معها" /> : (
+          <table>
+            <thead><tr><th>الاسم</th><th>الهاتف</th><th>العنوان</th><th>الرصيد</th><th>إجراءات</th></tr></thead>
+            <tbody>{list.map((party) => (<tr key={party.id}>
+              <td><div style={{display:"flex",alignItems:"center",gap:9}}><div className="avatar-sm">{party.name.charAt(0)}</div><b>{party.name}</b></div></td>
+              <td className="t-num" style={{color:"var(--muted)"}}>{party.phone || "—"}</td>
+              <td style={{color:"var(--muted)",fontSize:12.5,maxWidth:220,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{party.address || "—"}</td>
+              <td className="t-num"><b className={(bals[party.id] || 0) > 0 ? "t-credit" : ""}>{fmtNum(bals[party.id] || 0)}</b></td>
+              <td><span className="mini-act"><button className="iact" onClick={() => setEditing({ ...party })}>✏️</button><button className="iact del" onClick={() => delParty(party)}>🗑</button></span></td>
+            </tr>))}</tbody>
+          </table>
+        )}
+      </div>
+      {editing && (
+        <Modal title={editing.id ? "تعديل" : tab === "customers" ? "عميل جديد" : "مورد جديد"} onClose={() => setEditing(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setEditing(null)}>إلغاء</button><button className="btn btn-gold" onClick={saveParty}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div style={{gridColumn:"1/-1"}}><label className="fl">الاسم *</label><input className="inp" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></div>
+            <div><label className="fl">الهاتف</label><input className="inp" value={editing.phone || ""} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="01xxxxxxxxx" /></div>
+            <div><label className="fl">العنوان</label><input className="inp" value={editing.address || ""} onChange={(e) => setEditing({ ...editing, address: e.target.value })} /></div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Payroll({ db, setDB, toast }) {
+  const [tab, setTab] = useState("employees");
+  const [editEmp, setEditEmp] = useState(null);
+  const [runMonth, setRunMonth] = useState(currentMonth());
+  const [confirmRun, setConfirmRun] = useState(false);
+  const empBlank = () => ({ id:null, name:"", role:"بائع", baseSalary:0, allowances:0, insuranceRate:11, taxRate:0, joinDate:todayISO(), active:true, bankNote:"" });
+  const saveEmp = () => {
+    if (!editEmp.name.trim()) return toast("اسم الموظف مطلوب", "err");
+    const emp = { ...editEmp, name: editEmp.name.trim(), baseSalary: Number(editEmp.baseSalary || 0), allowances: Number(editEmp.allowances || 0), insuranceRate: Number(editEmp.insuranceRate || 0), taxRate: Number(editEmp.taxRate || 0) };
+    if (emp.id) {
+      setDB((prev) => ({ ...prev, employees: prev.employees.map((e2) => (e2.id === emp.id ? emp : e2)) }));
+      toast("تم التحديث ✓");
+    } else {
+      setDB((prev) => ({ ...prev, employees: [...prev.employees, { ...emp, id: uid() }] }));
+      toast("تمت الإضافة ✓");
+    }
+    setEditEmp(null);
+  };
+  const delEmp = (emp) => {
+    if (!confirm(`حذف «${emp.name}»؟`)) return;
+    setDB((prev) => ({ ...prev, employees: prev.employees.filter((e2) => e2.id !== emp.id) }));
+    toast("تم الحذف ✓");
+  };
+  const calcPayslip = (emp) => {
+    const gross = Number(emp.baseSalary || 0) + Number(emp.allowances || 0);
+    const insurance = Number(((gross * Number(emp.insuranceRate || 0)) / 100).toFixed(2));
+    const tax = Number(((Math.max(0, gross - insurance) * Number(emp.taxRate || 0)) / 100).toFixed(2));
+    const net = Number((gross - insurance - tax).toFixed(2));
+    return { gross, insurance, tax, net };
+  };
+  const activeEmps = db.employees.filter((e2) => e2.active !== false);
+  const alreadyRun = db.payrollRuns.some((r) => r.month === runMonth);
+  const monthlyTotal = activeEmps.reduce((s, e2) => s + calcPayslip(e2).net, 0);
+  const monthlyGross = activeEmps.reduce((s, e2) => s + calcPayslip(e2).gross, 0);
+  const runPayroll = (viaCode) => {
+    const emps = db.employees.filter((e2) => e2.active !== false);
+    if (!emps.length) return toast("لا موظفين نشطين", "err");
+    const expAcc = accountByCode(db, "5201");
+    const insAcc = accountByCode(db, "2105");
+    const viaAcc = accountByCode(db, viaCode);
+    if (!expAcc || !viaAcc) return toast("الحسابات غير مكتملة", "err");
+    let totalGross = 0, totalIns = 0;
+    const items = emps.map((e2) => { const c = calcPayslip(e2); totalGross += c.gross; totalIns += c.insurance; return { employeeId: e2.id, name: e2.name, ...c }; });
+    const totalNet = Number((totalGross - totalIns).toFixed(2));
+    const lines = [{ accountId: expAcc.id, debit: Number(totalGross.toFixed(2)), credit: 0 }];
+    if (totalIns > 0 && insAcc) lines.push({ accountId: insAcc.id, debit: 0, credit: Number(totalIns.toFixed(2)) });
+    lines.push({ accountId: viaAcc.id, debit: 0, credit: totalNet });
+    const entry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: todayISO(), description: `صرف رواتب ${monthLabel(runMonth)} (${emps.length} موظف)`, status: "posted", ref: `PAY-${runMonth}`, lines };
+    const run = { id: uid(), month: runMonth, date: todayISO(), items, totalGross: Number(totalGross.toFixed(2)), totalInsurance: Number(totalIns.toFixed(2)), totalNet, entryId: entry.id, via: viaCode };
+    setDB((prev) => ({ ...prev, payrollRuns: [run, ...prev.payrollRuns], entries: [...prev.entries, entry], counters: { ...prev.counters, entry: prev.counters.entry + 1 } }));
+    toast(`تم صرف رواتب ${monthLabel(runMonth)} ✓`);
+    setConfirmRun(false);
+  };
+  const delRun = (run) => {
+    if (!confirm(`حذف مسير ${monthLabel(run.month)} وقيده؟`)) return;
+    setDB((prev) => ({ ...prev, payrollRuns: prev.payrollRuns.filter((r) => r.id !== run.id), entries: prev.entries.filter((e2) => e2.id !== run.entryId) }));
+    toast("تم الحذف ✓");
+  };
+  return (
+    <div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon="🧑‍💼" color="#2563eb" soft="#eaf1fe" label="الموظفون النشطون" value={activeEmps.length} />
+        <Kpi icon="💵" color="#0e9f6e" soft="#e7f7f0" label="صافي الرواتب الشهرية" value={fmtNum(monthlyTotal)} />
+        <Kpi icon="📋" color="#7c3aed" soft="#f1ebfd" label="مسيّرات مصروفة" value={db.payrollRuns.length} />
+        <Kpi icon="🧮" color="#ea8600" soft="#fdf3e3" label="إجمالي الاستحقاق الشهري" value={fmtNum(monthlyGross)} />
+      </div>
+      <div className="toolbar">
+        <div className="tabs-row">
+          <button className={`tab-b ${tab === "employees" ? "active" : ""}`} onClick={() => setTab("employees")}>🧑‍💼 الموظفون</button>
+          <button className={`tab-b ${tab === "runs" ? "active" : ""}`} onClick={() => setTab("runs")}>📋 المسيّرات</button>
+        </div>
+        {tab === "employees" && <button className="btn btn-gold" onClick={() => setEditEmp(empBlank())}>➕ موظف</button>}
+        {tab === "runs" && <button className="btn btn-green" onClick={() => { if (alreadyRun) return toast("تم صرف هذا الشهر مسبقاً", "err"); setConfirmRun(true); }}>💵 صرف شهر</button>}
+      </div>
+      {tab === "employees" && (
+        <div className="card">
+          <div className="card-h"><h3>🧑‍💼 الموظفون</h3></div>
+          {db.employees.length === 0 ? <EmptyState icon="🧑‍💼" title="لا موظفين" text="أضف موظفي المحل" /> : (
+            <div style={{overflowX:"auto"}}>
+            <table>
+              <thead><tr><th>الموظف</th><th>الوظيفة</th><th>الأساسي</th><th>البدلات</th><th>تأمينات %</th><th>ضريبة %</th><th>الصافي</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody>{db.employees.map((emp) => {
+                const c = calcPayslip(emp);
+                return (<tr key={emp.id}>
+                  <td><div style={{display:"flex",alignItems:"center",gap:9}}><div className="avatar-sm">{emp.name.charAt(0)}</div><b>{emp.name}</b></div></td>
+                  <td style={{color:"var(--muted)"}}>{emp.role}</td>
+                  <td className="t-num">{fmtNum(emp.baseSalary)}</td>
+                  <td className="t-num">{fmtNum(emp.allowances)}</td>
+                  <td className="t-num">{emp.insuranceRate}%</td>
+                  <td className="t-num">{emp.taxRate}%</td>
+                  <td className="t-num"><b style={{color:"var(--green)"}}>{fmtNum(c.net)}</b></td>
+                  <td>{emp.active !== false ? <span className="pill pill-green">نشط</span> : <span className="pill pill-gray">موقوف</span>}</td>
+                  <td><span className="mini-act">
+                    <button className="iact" onClick={() => setEditEmp({ ...emp })}>✏️</button>
+                    <button className="iact del" onClick={() => delEmp(emp)}>🗑</button>
+                  </span></td>
+                </tr>);
+              })}</tbody>
+            </table>
+            </div>
+          )}
+        </div>
+      )}
+      {tab === "runs" && (
+        <div className="card">
+          <div className="card-h"><h3>📋 المسيّرات</h3>
+            <input className="inp" type="month" value={runMonth} onChange={(e) => setRunMonth(e.target.value)} style={{width:"auto"}} />
+          </div>
+          {db.payrollRuns.length === 0 ? <EmptyState icon="📋" title="لا مسيّرات" text={`اختر الشهر واضغط «صرف شهر»`} /> : (
+            <div style={{overflowX:"auto"}}>
+            <table>
+              <thead><tr><th>الشهر</th><th>التاريخ</th><th>موظفون</th><th>الإجمالي</th><th>تأمينات</th><th>الصافي</th><th>من حساب</th><th></th></tr></thead>
+              <tbody>{db.payrollRuns.map((run) => (<tr key={run.id}>
+                <td><b>{monthLabel(run.month)}</b></td><td>{fmtDate(run.date)}</td><td className="t-num">{run.items.length}</td>
+                <td className="t-num">{fmtNum(run.totalGross)}</td><td className="t-num t-credit">{fmtNum(run.totalInsurance)}</td>
+                <td className="t-num t-debit"><b>{fmtNum(run.totalNet)}</b></td>
+                <td><span className="pill pill-blue">{run.via === "1101" ? "الصندوق" : "البنك"}</span></td>
+                <td><button className="iact del" onClick={() => delRun(run)}>🗑</button></td>
+              </tr>))}</tbody>
+            </table>
+            </div>
+          )}
+        </div>
+      )}
+      {editEmp && (
+        <Modal title={editEmp.id ? `تعديل — ${editEmp.name}` : "موظف جديد"} onClose={() => setEditEmp(null)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setEditEmp(null)}>إلغاء</button><button className="btn btn-gold" onClick={saveEmp}>💾 حفظ</button></React.Fragment>}>
+          <div className="frow">
+            <div style={{gridColumn:"1/-1"}}><label className="fl">الاسم *</label><input className="inp" value={editEmp.name} onChange={(e) => setEditEmp({ ...editEmp, name: e.target.value })} placeholder="محمد علي" /></div>
+            <div><label className="fl">الوظيفة</label><input className="inp" value={editEmp.role} onChange={(e) => setEditEmp({ ...editEmp, role: e.target.value })} placeholder="بائع / محاسب..." /></div>
+            <div><label className="fl">تاريخ الالتحاق</label><input className="inp" type="date" value={editEmp.joinDate} onChange={(e) => setEditEmp({ ...editEmp, joinDate: e.target.value })} /></div>
+            <div><label className="fl">الأساسي</label><input className="inp" type="number" min="0" step="0.01" value={editEmp.baseSalary} onChange={(e) => setEditEmp({ ...editEmp, baseSalary: e.target.value })} /></div>
+            <div><label className="fl">البدلات</label><input className="inp" type="number" min="0" step="0.01" value={editEmp.allowances} onChange={(e) => setEditEmp({ ...editEmp, allowances: e.target.value })} /></div>
+            <div><label className="fl">تأمينات %</label><input className="inp" type="number" min="0" max="100" step="0.5" value={editEmp.insuranceRate} onChange={(e) => setEditEmp({ ...editEmp, insuranceRate: e.target.value })} /></div>
+            <div><label className="fl">ضريبة %</label><input className="inp" type="number" min="0" max="100" step="0.5" value={editEmp.taxRate} onChange={(e) => setEditEmp({ ...editEmp, taxRate: e.target.value })} /></div>
+          </div>
+          <div style={{marginTop:12,display:"flex",alignItems:"center",gap:7}}>
+            <input type="checkbox" id="empActive" checked={editEmp.active !== false} onChange={(e) => setEditEmp({ ...editEmp, active: e.target.checked })} style={{width:16,height:16,accentColor:"var(--gold)"}} />
+            <label htmlFor="empActive" style={{fontWeight:700,fontSize:13.5}}>نشط (يُدرج في صرف الرواتب)</label>
+          </div>
+          {editEmp.name && (
+            <div style={{marginTop:12,padding:"10px 13px",background:"var(--gold-soft)",borderRadius:"10px",fontSize:13,color:"#7a5a1e"}}>
+              🧮 الإجمالي <b>{fmtNum(calcPayslip(editEmp).gross)}</b> − تأمينات <b>{fmtNum(calcPayslip(editEmp).insurance)}</b> − ضريبة <b>{fmtNum(calcPayslip(editEmp).tax)}</b> = الصافي <b style={{color:"var(--green)"}}>{fmtNum(calcPayslip(editEmp).net)} {db.meta.currency}</b>
+            </div>
+          )}
+        </Modal>
+      )}
+      {confirmRun && (
+        <Modal title={`صرف رواتب ${monthLabel(runMonth)}`} onClose={() => setConfirmRun(false)}
+          footer={<React.Fragment><button className="btn btn-ghost" onClick={() => setConfirmRun(false)}>إلغاء</button></React.Fragment>}>
+          <table style={{marginBottom:12}}>
+            <thead><tr><th>الموظف</th><th>الإجمالي</th><th>تأمينات</th><th>ضريبة</th><th>الصافي</th></tr></thead>
+            <tbody>{activeEmps.map((e2) => { const c = calcPayslip(e2); return (<tr key={e2.id}><td><b>{e2.name}</b></td><td className="t-num">{fmtNum(c.gross)}</td><td className="t-num t-credit">{fmtNum(c.insurance)}</td><td className="t-num t-credit">{fmtNum(c.tax)}</td><td className="t-num t-debit"><b>{fmtNum(c.net)}</b></td></tr>); })}</tbody>
+          </table>
+          <div style={{display:"flex",gap:9}}>
+            <button className="btn btn-gold" style={{flex:1,justifyContent:"center"}} onClick={() => runPayroll("1101")}>💵 نقدي من الصندوق</button>
+            <button className="btn btn-blue" style={{flex:1,justifyContent:"center"}} onClick={() => runPayroll("1102")}>🏦 تحويل بنكي</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Taxes({ db, setDB, toast }) {
+  const [period, setPeriod] = useState(currentMonth());
+  const vatOutAcc = accountByCode(db, "2103");
+  const vatInAcc = accountByCode(db, "1106");
+  const balances = useMemo(() => computeBalances(db), [db]);
+  const periodData = useMemo(() => {
+    let outputTax = 0, inputTax = 0, sales = 0, purchases = 0;
+    db.entries.forEach((entry) => {
+      if (entry.status !== "posted" || !entry.date || !entry.date.startsWith(period)) return;
+      (entry.lines || []).forEach((line) => {
+        const acc = accountById(db, line.accountId);
+        if (!acc) return;
+        if (vatOutAcc && acc.id === vatOutAcc.id) outputTax += Number(line.credit || 0) - Number(line.debit || 0);
+        if (vatInAcc && acc.id === vatInAcc.id) inputTax += Number(line.debit || 0) - Number(line.credit || 0);
+        if (acc.type === "revenue") sales += Number(line.credit || 0) - Number(line.debit || 0);
+      });
+    });
+    db.purchases.forEach((p) => { if ((p.date || "").startsWith(period)) purchases += Number(p.subtotal || 0); });
+    return { outputTax: Math.max(0, outputTax), inputTax: Math.max(0, inputTax), sales: Math.max(0, sales), purchases };
+  }, [db, period]);
+  const netDue = Number((periodData.outputTax - periodData.inputTax).toFixed(2));
+  const cumBalances = {
+    out: vatOutAcc ? -(balances[vatOutAcc.id]?.net || 0) : 0,
+    inn: vatInAcc ? (balances[vatInAcc.id]?.net || 0) : 0,
+  };
+  const payVat = () => {
+    if (netDue <= 0) return toast("لا ضريبة مستحقة", "err");
+    if (!vatOutAcc || !vatInAcc) return toast("حسابات الضريبة غير موجودة", "err");
+    const cashAcc = accountByCode(db, "1102") || accountByCode(db, "1101");
+    const lines = [];
+    if (periodData.outputTax > 0) lines.push({ accountId: vatOutAcc.id, debit: Number(periodData.outputTax.toFixed(2)), credit: 0 });
+    if (periodData.inputTax > 0) lines.push({ accountId: vatInAcc.id, debit: 0, credit: Number(periodData.inputTax.toFixed(2)) });
+    lines.push({ accountId: cashAcc.id, debit: 0, credit: netDue });
+    const entry = { id: uid(), number: `JE-${String(db.counters.entry).padStart(4, "0")}`, date: todayISO(), description: `سداد ضريبة القيمة المضافة عن ${monthLabel(period)}`, status: "posted", ref: `VAT-${period}`, lines };
+    setDB((prev) => ({ ...prev, entries: [...prev.entries, entry], counters: { ...prev.counters, entry: prev.counters.entry + 1 } }));
+    toast("تم تسجيل السداد ✓");
+  };
+  return (
+    <div>
+      <div className="toolbar">
+        <label style={{fontWeight:700,fontSize:13}}>الفترة:</label>
+        <input className="inp" type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={{width:"auto"}} />
+      </div>
+      <div className="grid g4" style={{marginBottom:13}}>
+        <Kpi icon="🛒" color="#2563eb" soft="#eaf1fe" label="مبيعات الفترة" value={fmtNum(periodData.sales)} />
+        <Kpi icon="📤" color="#d64545" soft="#fdeeee" label={`ضريبة المخرجات (${db.meta.vatRate}%)`} value={fmtNum(periodData.outputTax)} />
+        <Kpi icon="📥" color="#0e9f6e" soft="#e7f7f0" label={`ضريبة المدخلات (${db.meta.vatRate}%)`} value={fmtNum(periodData.inputTax)} />
+        <Kpi icon="🧾" color={netDue >= 0 ? "#ea8600" : "#0e9f6e"} soft={netDue >= 0 ? "#fdf3e3" : "#e7f7f0"} label={netDue >= 0 ? "الضريبة المستحقة" : "رصيد ضريبة لصالحك"} value={fmtNum(Math.abs(netDue))} />
+      </div>
+      <div className="card">
+        <div className="card-h"><h3>🧾 إقرار الضريبة — {monthLabel(period)}</h3>
+          {netDue > 0 && <button className="btn btn-green btn-sm" onClick={payVat}>💵 تسجيل السداد</button>}
+          <button className="btn btn-dark btn-sm" onClick={() => window.print()}>🖨</button>
+        </div>
+        <div className="card-b">
+          <div className="stmt" style={{maxWidth:620,margin:"0 auto"}}>
+            <div className="stmt-hd"><h2 className="brand-font">{db.meta.businessName}</h2><p>إقرار ضريبة القيمة المضافة — {monthLabel(period)} {db.meta.taxNumber && `· رقم ضريبي: ${db.meta.taxNumber}`}</p></div>
+            <div className="st-row"><span>1) المبيعات الخاضعة</span><span className="v">{fmtNum(periodData.sales)} {db.meta.currency}</span></div>
+            <div className="st-row"><span>2) ضريبة المخرجات ({db.meta.vatRate}%)</span><span className="v">{fmtNum(periodData.outputTax)}</span></div>
+            <div className="st-row"><span>3) المشتريات الخاضعة</span><span className="v">{fmtNum(periodData.purchases)}</span></div>
+            <div className="st-row"><span>4) ضريبة المدخلات ({db.meta.vatRate}%)</span><span className="v">({fmtNum(periodData.inputTax)})</span></div>
+            <div className="st-row grand"><span>{netDue >= 0 ? "5) صافي الضريبة المستحقة" : "5) رصيد ضريبة لصالحك"}</span><span className="v">{fmtNum(Math.abs(netDue))} {db.meta.currency}</span></div>
+            <div className="hr"></div>
+            <div className="st-row"><span>الرصيد التراكمي — مخرجات (دائن)</span><span className="v">{fmtNum(cumBalances.out)}</span></div>
+            <div className="st-row"><span>الرصيد التراكمي — مدخلات (مدين)</span><span className="v">{fmtNum(cumBalances.inn)}</span></div>
+            <div className="st-row tot"><span>صافي الالتزام التراكمي</span><span className="v">{fmtNum(Math.max(0, cumBalances.out - cumBalances.inn))}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Settings({ db, setDB, toast }) {
+  const [meta, setMeta] = useState({ ...db.meta });
+  const [newPin, setNewPin] = useState("");
+  const saveMeta = () => {
+    setDB((prev) => ({ ...prev, meta: { ...meta, vatRate: Number(meta.vatRate || 0) } }));
+    toast("تم حفظ الإعدادات ✓");
+  };
+  const changePin = () => {
+    if (!/^\d{4}$/.test(newPin)) return toast("رقم الدخول 4 أرقام", "err");
+    setDB((prev) => ({ ...prev, meta: { ...prev.meta, pin: newPin } }));
+    setMeta((prev) => ({ ...prev, pin: newPin }));
+    setNewPin("");
+    toast("تم تغيير رقم الدخول ✓");
+  };
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `accounting-backup-${todayISO()}.json`; a.click();
+    URL.revokeObjectURL(url);
+    toast("تم التصدير ✓");
+  };
+  const importData = (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e2) => {
+      try {
+        const parsed = JSON.parse(e2.target.result);
+        if (!parsed.accounts || !Array.isArray(parsed.accounts)) throw new Error("bad");
+        setDB({ ...defaultDB(), ...parsed });
+        toast("تم الاستيراد ✓");
+      } catch { toast("ملف غير صالح", "err"); }
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  };
+  const resetAll = () => {
+    if (!confirm("⚠️ سيتم مسح كل البيانات. هل أنت متأكد؟")) return;
+    if (!confirm("تأكيد نهائي — لا يمكن التراجع!")) return;
+    setDB(defaultDB());
+    toast("تمت إعادة التهيئة");
+  };
+  return (
+    <div className="grid g2">
+      <div className="card">
+        <div className="card-h"><h3>🏪 بيانات المنشأة</h3></div>
+        <div className="card-b">
+          <div style={{marginBottom:12}}><label className="fl">اسم المنشأة</label><input className="inp" value={meta.businessName} onChange={(e) => setMeta({ ...meta, businessName: e.target.value })} /></div>
+          <div className="frow">
+            <div><label className="fl">الهاتف</label><input className="inp" value={meta.phone || ""} onChange={(e) => setMeta({ ...meta, phone: e.target.value })} /></div>
+            <div><label className="fl">الرقم الضريبي</label><input className="inp" value={meta.taxNumber || ""} onChange={(e) => setMeta({ ...meta, taxNumber: e.target.value })} /></div>
+          </div>
+          <div style={{marginTop:12}}><label className="fl">العنوان</label><input className="inp" value={meta.address || ""} onChange={(e) => setMeta({ ...meta, address: e.target.value })} /></div>
+          <div className="frow" style={{marginTop:12}}>
+            <div><label className="fl">العملة</label><input className="inp" value={meta.currency} onChange={(e) => setMeta({ ...meta, currency: e.target.value })} /></div>
+            <div><label className="fl">نسبة الضريبة %</label><input className="inp" type="number" min="0" max="100" step="0.5" value={meta.vatRate} onChange={(e) => setMeta({ ...meta, vatRate: e.target.value })} /></div>
+          </div>
+          <button className="btn btn-gold" style={{marginTop:14}} onClick={saveMeta}>💾 حفظ</button>
+        </div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:13}}>
+        <div className="card">
+          <div className="card-h"><h3>🔐 رقم الدخول</h3></div>
+          <div className="card-b">
+            <div className="frow">
+              <div><label className="fl">رقم جديد (4 أرقام)</label><input className="inp" type="password" inputMode="numeric" maxLength="4" value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))} placeholder="••••" /></div>
+            </div>
+            <button className="btn btn-dark" style={{marginTop:9}} onClick={changePin}>تغيير</button>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-h"><h3>💾 النسخ الاحتياطي</h3></div>
+          <div className="card-b">
+            <div style={{display:"flex",gap:9,flexWrap:"wrap"}}>
+              <button className="btn btn-green" onClick={exportData}>📥 تصدير</button>
+              <label className="btn btn-blue" style={{cursor:"pointer"}}>📤 استيراد<input type="file" accept=".json" style={{display:"none"}} onChange={importData} /></label>
+              <button className="btn btn-red" onClick={resetAll}>♻️ إعادة تهيئة</button>
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-h"><h3>ℹ️ عن النظام</h3></div>
+          <div className="card-b" style={{fontSize:13,color:"var(--muted)",lineHeight:1.9}}>
+            لوحة المالك — نسخة 1.0<br />
+            <b style={{color:"var(--ink)"}}>{db.meta.businessName}</b><br />
+            شجرة حسابات · قيود · أستاذ · ميزان مراجعة · قوائم مالية · مخزون · رواتب · ضرائب · مبيعات ومشتريات
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const NAV = [
+  { sec: "الرئيسية" },
+  { key: "dashboard", label: "لوحة المعلومات", icon: "📊" },
+  { sec: "المحاسبة" },
+  { key: "accounts", label: "شجرة الحسابات", icon: "🌳" },
+  { key: "journal", label: "القيود", icon: "📓" },
+  { key: "ledger", label: "دفتر الأستاذ", icon: "📚" },
+  { key: "trial", label: "ميزان المراجعة", icon: "⚖️" },
+  { key: "statements", label: "القوائم المالية", icon: "📑" },
+  { sec: "التشغيل" },
+  { key: "inventory", label: "المخزون", icon: "📦" },
+  { key: "sales", label: "المبيعات", icon: "🧾" },
+  { key: "purchases", label: "المشتريات", icon: "🛒" },
+  { key: "parties", label: "العملاء والموردون", icon: "🤝" },
+  { sec: "الالتزامات" },
+  { key: "payroll", label: "الرواتب", icon: "💵" },
+  { key: "taxes", label: "الضرائب", icon: "🏛️" },
+  { sec: "النظام" },
+  { key: "settings", label: "الإعدادات", icon: "⚙️" },
+];
+
+const TITLES = {
+  dashboard: "لوحة المعلومات", accounts: "شجرة الحسابات", journal: "القيود المحاسبية", ledger: "دفتر الأستاذ",
+  trial: "ميزان المراجعة", statements: "القوائم المالية", inventory: "المخزون", sales: "المبيعات",
+  purchases: "المشتريات", payroll: "الرواتب", taxes: "الضرائب", parties: "العملاء والموردون", settings: "الإعدادات",
+};
+
+function App() {
+  const [db, setDBRaw] = useState(loadDB);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [view, setView] = useState("dashboard");
+  const [sideOpen, setSideOpen] = useState(false);
+  const [toastFn, toastZone] = useToasts();
+  const saveTimer = useRef(null);
+  const setDB = useCallback((updater) => {
+    setDBRaw((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch {}
+    }, 400);
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+  }, [db]);
+  useEffect(() => {
+    const persist = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch {} };
+    window.addEventListener("beforeunload", persist);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
+    return () => { window.removeEventListener("beforeunload", persist); };
+  }, [db]);
+  if (!loggedIn) return <LoginScreen meta={db.meta} onSuccess={() => setLoggedIn(true)} />;
+  const goto = (v) => { setView(v); setSideOpen(false); };
+  return (
+    <div className="app">
+      <aside className={`sidebar ${sideOpen ? "open" : ""}`}>
+        <div className="side-brand">
+          <div className="lg">🧾</div>
+          <div style={{minWidth:0}}><b>{db.meta.businessName}</b><small>لوحة المالك</small></div>
+        </div>
+        <div className="side-scroll">
+          {NAV.map((item, i) => item.sec
+            ? <div className="side-sec" key={i}>{item.sec}</div>
+            : <div className={`side-item ${view === item.key ? "active" : ""}`} key={item.key} onClick={() => goto(item.key)}>
+                <span className="ic">{item.icon}</span>{item.label}
+              </div>)}
+        </div>
+        <div className="side-foot">
+          <span>v1.0</span>
+          <button className="logout-btn" onClick={() => setLoggedIn(false)}>🔒 خروج</button>
+        </div>
+      </aside>
+      {sideOpen && <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.4)",zIndex:35}} onClick={() => setSideOpen(false)}></div>}
+      <div className="main">
+        <header className="topbar">
+          <button className="burger" onClick={() => setSideOpen(true)}>☰</button>
+          <h2 className="brand-font">{TITLES[view] || ""}</h2>
+          <span className="date-chip">📅 {new Date().toLocaleDateString("ar-EG", { weekday:"long", year:"numeric", month:"long", day:"numeric" })}</span>
+        </header>
+        <div className="content">
+          {view === "dashboard" && <Dashboard db={db} goto={goto} />}
+          {view === "accounts" && <ChartOfAccounts db={db} setDB={setDB} toast={toastFn} />}
+          {view === "journal" && <JournalEntries db={db} setDB={setDB} toast={toastFn} />}
+          {view === "ledger" && <GeneralLedger db={db} />}
+          {view === "trial" && <TrialBalance db={db} />}
+          {view === "statements" && <FinancialStatements db={db} />}
+          {view === "inventory" && <Inventory db={db} setDB={setDB} toast={toastFn} />}
+          {view === "sales" && <SalesInvoices db={db} setDB={setDB} toast={toastFn} />}
+          {view === "purchases" && <Purchases db={db} setDB={setDB} toast={toastFn} />}
+          {view === "parties" && <Parties db={db} setDB={setDB} toast={toastFn} />}
+          {view === "payroll" && <Payroll db={db} setDB={setDB} toast={toastFn} />}
+          {view === "taxes" && <Taxes db={db} setDB={setDB} toast={toastFn} />}
+          {view === "settings" && <Settings db={db} setDB={setDB} toast={toastFn} />}
+        </div>
+      </div>
+      {toastZone}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
